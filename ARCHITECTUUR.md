@@ -91,12 +91,12 @@ Verder:
 
 0. **Beginscherm.** Mo, woordmerk **mimic**, pay-off en de drie sferen (Koffie, Kroeg, Festival). Knop: *Ga naar binnen*.
 1. **Zo werkt Mimic** (wegklikbaar blad, later terug te halen). "Mimic maakt van online daten een live ontmoeting."
-   1. Kies een plek: koffietent, kroeg of festival. Elke plek opent op een vast moment.
-   2. Zet je op de gastenlijst en like vooraf alvast wie je leuk lijkt.
+   1. Kies een sfeer: koffietent, kroeg of festival. Elke plek opent op een vast moment.
+   2. Zet jezelf op de gastenlijst en like vooraf alvast wie je leuk lijkt.
    3. Voor de opening check je in bij Kong de bouncer.
    4. Binnen? Host Mo heet je van harte welkom!
-   5. Je krijgt de gasten één voor één te zien.
-   6. Je spreekt de mensen die jou willen spreken. Eén persoon tegelijk.
+   5. Je krijgt de gasten één voor één te zien. Kies wie je leuk lijkt.
+   6. Bij wederzijdse interesse ga je in gesprek. Eén persoon tegelijk.
    7. Leuk gesprek? Tijd voor een vervolgstap.
    8. Klikt het niet? Rond af en wacht op je volgende gespreksgenoot.
    9. Stroperig gesprek? Roep Mo erbij!
