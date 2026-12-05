@@ -11,7 +11,7 @@
 | Eigenaar | Gerjon (Triore) |
 | Documentversie | `arch-5dec-F` |
 | Motorversie | `motor-5dec-C` (zie `MOTOR_VERSIE`) |
-| Webversie | `web-5dec-F` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
+| Webversie | `web-5dec-G` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
 | Status | Stap 1 (motor) en stap 2 (webprototype met avondconcept, Kong en herinneringen) klaar. Volgende: stap 3, Supabase |
 
 ---
@@ -328,6 +328,14 @@ mimic/
 
 **Vercel koppelen** (eenmalig): *Add New → Project → DMM-ops/mimic*. Zet **Root Directory** op `apps/web`; Vercel herkent Next.js en de npm-workspace zelf. Geen omgevingsvariabelen nodig. Elke push naar een branch krijgt een eigen voorbeeldlink; `main` is de vaste link.
 
+## 14b. Desktop: de zaal
+
+- **Mobiel én desktop.** Op mobiel is Mimic de app zoals hij is. Vanaf 1024 px breed staat links **de zaal** en rechts de app (430 px).
+- **De zaal** is de kroeg van opzij gezien: Mo achter de bar, Kong bij de deur (de deur gloeit als de kroeg open is), wachtenden vóór de bar, tweetallen aan tafeltjes met een kaarsje. Zit Mo aan een tafel, dan zie je Mo daar.
+- **Privacy:** gasten zijn **onherkenbare silhouetten zonder naam**. Alleen jouw eigen plek en tafel tonen namen ("Jij" en je gesprekspartner). Zo zie je dat het leeft, zonder te laten zien wie met wie praat.
+- **Waarom desktop:** woensdagavond zitten veel mensen met een laptop op de bank; meer ruimte voor sfeer; een goede webversie maakt de pilot minder afhankelijk van Apple (App Review, richtlijn 4.3(b)). Meldingen en de selfie voor Kong blijven het best op de telefoon.
+- Code: `apps/web/components/Zaal.tsx`.
+
 ## 15. Werkwijze
 
 - **Versiestempels** volgens het patroon `<onderdeel>-<dag><maand>-<letter>`, bijvoorbeeld `motor-5dec-A`, `web-12dec-B`. Bij elke oplevering bijwerken. Werkt iets niet, vraag eerst naar het versienummer.
@@ -393,6 +401,7 @@ mimic/
 | 5 dec 2026 | **Avondconcept** vervangt "één groep, altijd open": plekken met vaste openingstijden, vooraf aanmelden en privé liken (max. 7), wachtlijst, binnenlopen als er plek is |
 | 5 dec 2026 | Pilot: Kroeg woensdag 20:00–22:30, heteroseksueel, 20 vrouwen + 20 mannen |
 | 5 dec 2026 | Herinneringen (dag ervoor, kwartier ervoor, deur open), *Zet in agenda*, inchecken *Inchecken / Toch niet*, niet-gekomen achteraan op de wachtlijst |
+| 5 dec 2026 | **Desktop met de zaal**: silhouetten zonder namen, alleen je eigen tafel met namen; mobiel blijft gelijk (`web-5dec-G`) |
 | 5 dec 2026 | Aan de bar bij Mo (tips en gespreksonderwerpen); wisselen van persoon alleen voor de beheerder; barpraatje met een andere gast op de wensenlijst, zonder geroddel (`web-5dec-F`) |
 | 5 dec 2026 | Rollen: **Mo de host** (binnen), **Kong de bouncer** (deur). Nieuwe tekst *Zo werkt Mimic* (9 stappen); Kongs profielcheck bij de eerste aanmelding; "Ik kom" heet "Inchecken" (`web-5dec-E`) |
 | 5 dec 2026 | **Kong de gorilla** als bouncer: deurbeleid op echtheid, gedrag en huisregels, nooit op uiterlijk; Mo binnen, Kong bij de deur |

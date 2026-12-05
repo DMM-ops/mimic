@@ -10,6 +10,7 @@ import { Avatar, MoWolk } from './onderdelen';
 import { Afronding, Beginscherm, Binnen, PlekKiezen, Voorstel, ZoWerktMimic } from './Schermen';
 import { Avondscherm } from './Avond';
 import { Deur } from './Deur';
+import { Zaal } from './Zaal';
 
 type Tab = 'binnen' | 'contacten';
 
@@ -111,6 +112,8 @@ export default function MimicApp() {
   const moMelding = staat.moMeldingen[0];
 
   return (
+    <div className="opstelling">
+      <Zaal demo={demo} staat={staat} />
     <div className="app">
       {inhoud}
 
@@ -152,6 +155,7 @@ export default function MimicApp() {
         </button>
       )}
       {paneel && <DemoPaneel demo={demo} staat={staat} onSluit={() => zetPaneel(false)} />}
+    </div>
     </div>
   );
 }
