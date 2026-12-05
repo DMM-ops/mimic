@@ -212,3 +212,12 @@ img { display: block; max-width: 100%; }
 .uitleg li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--espresso-3); font-size: 16px; line-height: 1.4; }
 .uitleg li:last-child { border-bottom: 0; }
 .uitleg .stip { flex: 0 0 26px; height: 26px; border-radius: 8px; background: var(--espresso-3); color: var(--oranje-licht); font-weight: 700; font-size: 13px; display: grid; place-items: center; margin-top: 1px; }
+
+/* ---------- gastenlijst ---------- */
+.gast { display: flex; align-items: center; gap: 12px; background: rgba(34,21,15,.92); border-radius: 16px; padding: 12px; }
+.hart { width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; background: var(--espresso-3); color: var(--creme-zacht); flex: 0 0 auto; }
+.hart:hover { background: var(--espresso-4); }
+.hart.aan { background: var(--oranje); color: #fff7ee; }
+.plekkaart[aria-disabled='true'] { cursor: default; opacity: .72; }
+.plekkaart .wanneer { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; background: rgba(20,12,9,.7); padding: 4px 9px; border-radius: 9px; }
+.plekkaart .wanneer.open { background: var(--oranje); color: #fff7ee; }

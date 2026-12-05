@@ -9,10 +9,10 @@
 | Product | Mimic: datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst |
 | Pay-off | **Online ontmoeten - zoals in het echte leven** |
 | Eigenaar | Gerjon (Triore) |
-| Documentversie | `arch-5dec-C` |
-| Motorversie | `motor-5dec-A` (zie `MOTOR_VERSIE`) |
-| Webversie | `web-5dec-B` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
-| Status | Stap 1 (motor) en stap 2 (webprototype) klaar. Volgende: stap 3, Supabase |
+| Documentversie | `arch-5dec-D` |
+| Motorversie | `motor-5dec-B` (zie `MOTOR_VERSIE`) |
+| Webversie | `web-5dec-C` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
+| Status | Stap 1 (motor) en stap 2 (webprototype, met avondconcept) klaar. Volgende: stap 3, Supabase |
 
 ---
 
@@ -21,7 +21,8 @@
 Op gewone datingapps praat je met honderd mensen tegelijk, swipe je door stapels profielen en word je beoordeeld door algoritmes die verdienen aan je tijd in de app. In het echte leven werkt dat anders: je stapt een kroeg binnen, praat met één persoon, en het klikt of niet. Mimic doet dat na.
 
 - **Doelgroep:** 25–45 jaar, 18+ verplicht.
-- **Pilot:** Utrecht, met vaste avonden zodat genoeg mensen tegelijk binnen zijn.
+- **Het avondconcept:** elke plek is open op vaste tijden, zoals in het echte leven: de **kroeg** 's avonds, de **koffietent** overdag, het **festival** in het weekend. Je meldt je vooraf aan, ziet de gastenlijst en liket privé wie je leuk lijkt. Op het moment dat de deur opengaat, stelt Mo je één voor één voor, te beginnen met wie elkaar allebei geliked heeft.
+- **Pilot:** Utrecht, **Kroeg op woensdag 20:00–22:30**, voor heteroseksuelen: **20 vrouwen die een man zoeken en 20 mannen die een vrouw zoeken**. Koffie en Festival volgen zodra de kroeg loopt.
 - **Einddoel:** zelfstandige iPhone-app in de App Store. Eerst een mobiel webprototype.
 - **Verdienmodel:** start gratis en zonder reclame. Later lokale sponsors of dateplekken, altijd buiten het gesprek. Chatinhoud en datingvoorkeuren worden nooit voor reclame gebruikt.
 
@@ -29,7 +30,7 @@ Op gewone datingapps praat je met honderd mensen tegelijk, swipe je door stapels
 
 - **Naam:** Mimic. Woordmerk in kleine letters: **mimic**. Gekozen na het afvallen van Goose (al een dating-app), Wing (vol in de dating-categorie), Genie (Disney), Watson (IBM) en Mock (betekent nep of bespotten).
 - **Personage:** **Mo, de spotlijster (mockingbird)**. De wingman van Mimic. Spotlijsters horen bij de vogelfamilie *Mimidae* en doen andere geluiden na: Mo komt uit de familie van de naam. Mo is **onzijdig**, wingman en wingvrouw tegelijk. In teksten altijd "Mo", nooit "hij" of "zij".
-- **Mo per plek** (sfeer, niet een aparte groep):
+- **Mo per plek:**
 
   | Plek | Outfit | Rekwisiet | Drukte-icoon |
   |---|---|---|---|
@@ -58,13 +59,23 @@ Alle getallen staan in `packages/motor/src/constanten.ts`.
 | Mo per gesprek | **max. 2 keer** | Anders wordt Mo de derde persoon aan tafel |
 | Gespreksscore | **1–5**, Mo vliegt in **onder de 3** (dus bij 1 of 2) | Hulp zonder dat je hoeft te roepen |
 | Afkoeling na nee, verlopen of afgerond | **12 uur** hetzelfde paar niet opnieuw | Wederzijds bewaard gaat hier voor |
+| Plaatsen per avond (pilot) | **20 vrouwen + 20 mannen** | Een volle maar overzichtelijke kroeg, en een evenwichtige verhouding |
+| Vol | **wachtlijst**; bij afmelden schuift de eerste in dezelfde groep door | Eerlijk en voorspelbaar |
+| Binnenlopen zonder aanmelding | mag **als er plek is**; aangemelden gaan voor | Zoals een echte kroeg |
+| Likes per avond | **max. 7**, privé | Kiezen, geen swipen |
+| Volgorde van voorstellen | **wederzijdse like → eenzijdige like → andere passende mensen** | Likes eerst, maar iedereen krijgt gesprekken |
+| Binnendruppelen | eerste **1 minuut** na opening nog geen voorstellen | Iedereen die op tijd komt is binnen, en wederzijdse likes gaan echt voor |
+| Laatste ronde | **30 minuten** voor sluitingstijd | Mo roept het; denk aan een vervolg |
+| Sluitingstijd | gesprekken sluiten neutraal, iedereen naar buiten; vervolg kiezen kan nog 24 uur | Een avond heeft een einde |
 | Drukte-iconen | 0–5, drempels 1 / 4 / 10 / 20 / 40 mensen binnen | Afstemmen tijdens de pilot |
 | Exacte aantallen tonen | pas vanaf **5** mensen binnen | Niemand herleidbaar |
 
 Verder:
-- **Eén groep.** Iedereen die binnen is zit in één groep, welke plek ook gekozen is. De plek bepaalt alleen de sfeer.
+- **Per avond.** Je ontmoet alleen mensen die op dezelfde avond binnen zijn. Elke avond hoort bij één plek en heeft eigen openingstijden.
+- **Doelgroep per avond.** Een avond heeft groepen met plaatsen (bijv. vrouwen die een man zoeken). Wie in geen groep past, kan zich voor die avond niet aanmelden.
 - **Alleen wederzijds passend.** Leeftijd, globale afstand en wie iemand wil ontmoeten moeten van beide kanten kloppen.
-- **Langste wachttijd gaat voor** bij meerdere kandidaten. Wie een nee kreeg of een verlopen uitnodiging had, houdt zijn wachttijd.
+- **Bij gelijke stand gaat de langste wachttijd voor.** Wie een nee kreeg of een verlopen uitnodiging had, houdt zijn wachttijd.
+- **Likes zijn privé.** Niemand ziet wie hem of haar liket. Alleen bij een voorstel tussen twee mensen die elkaar *allebei* likten, staat dat erbij.
 - **Geen** openbare populariteitsscores, koopbare voorrang, swipefeeds of stapels uitnodigingen.
 - **Neutraal afscheid.** De ander ziet altijd alleen "Bedankt voor het gesprek", ook bij afwezigheid of blokkeren.
 - **Privé kiezen.** Ja of nee op een uitnodiging en op vervolg ziet de ander niet. Een nee op vervolg hoort de ander pas als hij of zij zelf gekozen heeft.
@@ -73,12 +84,14 @@ Verder:
 
 0. **Beginscherm.** Mo, woordmerk **mimic**, pay-off en de drie sferen (Koffie, Kroeg, Festival). Knop: *Ga naar binnen*.
 1. **Zo werkt Mimic** (wegklikbaar blad, later terug te halen). "Mimic maakt van online daten een live ontmoeting." Kies een plek: koffietent, kroeg of festival. / Wij stellen je één voor één voor aan je likes. / Bij interesse begint jullie ontmoeting. / Je praat alleen met je match. / Leuk gesprek? Tijd voor een vervolgstap. / Stroperig gesprek? Schakel de hulp in van Mo!
-2. **Plek kiezen.** "Waar heb je zin in?" Koffie, Kroeg of Festival, met de drukte-meter per plek. Knop: *Ga naar binnen*.
-3. **Wachten.** Mo legt uit wat er gebeurt. Is er niemand die past, dan zegt Mo dat eerlijk. Pauzeren en vertrekken kan altijd.
+2. **Plek kiezen.** "Waar heb je zin in?" Koffie, Kroeg of Festival, elk met de eerstvolgende openingstijd en het aantal aanmeldingen. In de pilot is alleen de Kroeg open; Koffie en Festival staan op "binnenkort".
+3. **De avond.** Datum en tijd, hoeveel plekken bezet zijn, en hoe lang tot de deur opengaat. *Meld je aan* (of je komt op de wachtlijst). Daarna de **gastenlijst**: wie komt er en past bij je, met per persoon een hartje om privé te liken (max. 7). Zodra de deur open is: *Ga naar binnen*.
+3a. **Binnen.** Mo legt uit wat er gebeurt; de eerste minuut druppelt iedereen binnen. Is er niemand die past, dan zegt Mo dat eerlijk. Pauzeren en vertrekken kan altijd.
 4. **Voorstel.** Eén persoon: voornaam, leeftijd, één recente foto, één gesprekshaakje. Privé ja of nee. Alleen bij twee keer ja opent de kennismaking.
 5. **Kennismaking.** Live tekst in de sfeer van de plek. Geen woordlimiet, duurt zolang beiden willen. Mo roepen, gespreksscore geven, blokkeren en melden zijn altijd bereikbaar.
 6. **Afronden.** Knop *Afronden*. Beiden geven privé aan of ze verder willen.
 7. **Vervolg.** Bij twee keer ja ontstaat vervolgcontact binnen Mimic. Daarna kun je terug naar binnen voor een nieuwe kennismaking.
+8. **Laatste ronde en sluitingstijd.** Een halfuur voor sluiting roept Mo: laatste ronde. Om sluitingstijd sluiten lopende gesprekken neutraal en gaat iedereen naar buiten. Vervolg kiezen kan dan nog 24 uur. De app toont de volgende avond.
 
 ## 5. Toestanden
 
@@ -99,8 +112,10 @@ Verder:
 
 Na een gesprek staat iedereen op pauze en kiest zelf *Terug naar binnen*. Zo word je niet meteen aan de volgende voorgesteld terwijl je nog over vervolg nadenkt.
 
+**Aanmelding** voor een avond: `aangemeld` | `wachtlijst` → `aangemeld` (doorgeschoven) | `afgemeld`. Binnenlopen zonder aanmelding maakt een aanmelding met `binnengelopen`.
+**Avond:** gepland → open (`openGemeld`) → laatste ronde (`laatsteRondeGemeld`) → `gesloten`.
 **Uitnodiging:** `open` → `geaccepteerd` | `afgewezen` | `verlopen` | `ingetrokken`.
-**Kennismaking:** `actief` → `afgerond` met reden `afgerond` | `afwezig` | `geblokkeerd`.
+**Kennismaking:** `actief` → `afgerond` met reden `afgerond` | `afwezig` | `geblokkeerd` | `sluitingstijd`.
 **Vervolgkeuze:** `open` → `gestart` | `geen` | `wacht_op_ruimte` (bij 3 vervolgcontacten) | `verlopen` | `niet_mogelijk` (na blokkade).
 **Vervolg:** `actief` → `afgerond`.
 
@@ -128,7 +143,7 @@ Mo heeft twee taken.
 
 ## 8. Drukte en "weer vrij"
 
-**Drukte-meter.** Laat zien dat het leeft: 0–5 iconen voor hoe druk het binnen is, in totaal en per plek. Exacte aantallen pas vanaf 5 mensen. Nooit wie. Functie: `drukte()` in `drukte.ts`.
+**Drukte-meter.** Laat zien dat het leeft: 0–5 iconen voor hoe druk het binnen is, per avond. Vóór opening: hoeveel plekken bezet zijn (bijv. 23 van 40). Exacte aantallen binnen pas vanaf 5 mensen. Nooit wie. Functie: `drukte(wereld, avond)` in `drukte.ts`.
 
 **Weer vrij.** Was je met iemand in gesprek, of kreeg je iemand voorgesteld, dan kun je die persoon privé **bewaren**.
 - Alleen als jullie elkaar **wederzijds** hebben bewaard, of vervolgcontact zijn, krijg je een seintje als de ander binnen en weer vrij is. Eenzijdig bewaren levert nooit iets op: geen stalken van iemands aanwezigheid.
@@ -206,7 +221,10 @@ Alleen geaggregeerd, nooit de inhoud van gesprekken:
 |---|---|---|
 | `profielen` | voornaam, leeftijd, foto-pad, optioneel label en voornaamwoorden, haakjes | gebruiker leest eigen profiel volledig; anderen alleen wat in een voorstel nodig is |
 | `profiel_prive` | matchinggeslacht, zoekt, leeftijdsgrenzen, regio, max. afstand | **alleen eigen rij leesbaar**; matching via SECURITY DEFINER-functie |
-| `aanwezigheid` | plek, status, wacht_sinds, laatst_gezien | één rij per gebruiker (PK) |
+| `avonden` + `avond_groepen` | plek, begin, eind, gesloten; groepen met geslacht, zoekt, plaatsen | alleen beheer schrijft; iedereen leest de agenda |
+| `aanmeldingen` | avond, gebruiker, status (aangemeld/wachtlijst/afgemeld), binnengelopen | **plaatsen per groep bewaakt in een transactie** (aanmelden, doorschuiven, binnenlopen) |
+| `likes` | avond, door, wie | **alleen de eigen likes leesbaar**; max. 7 per avond (constraint/trigger); nooit zichtbaar voor wie geliked wordt |
+| `aanwezigheid` | avond, plek, status, wacht_sinds, laatst_gezien | één rij per gebruiker (PK); alleen met aanmelding `aangemeld` voor een open avond |
 | `uitnodigingen` + `uitnodiging_antwoorden` | paar, verloopt_op, status; antwoord per deelnemer | partial unique index: max. 1 `open` per gebruiker |
 | `kennismakingen` + `kennismaking_deelnemers` | plek, status, reden, Mo-beurten | **partial unique index op (gebruiker) waar status = 'actief'**: twee actieve kennismakingen kan de database niet opslaan |
 | `berichten` | kennismaking, van (gebruiker of Mo), tekst | alleen leesbaar voor de twee deelnemers |
@@ -240,17 +258,19 @@ mimic/
 │       │   ├── types.ts           begrippen, acties, gebeurtenissen, fouten
 │       │   ├── motor.ts           voerUit(): de spelregels
 │       │   ├── matching.ts        wederzijds passen, blokkades, afkoeling
+│       │   ├── agenda.ts          avonden, aanmeldingen, gastenlijst, likes
 │       │   ├── mo.ts              Mo-teksten en gescripte haakjes
 │       │   ├── drukte.ts          drukte-meter
 │       │   ├── invarianten.ts     regels die altijd waar moeten zijn
 │       │   ├── demo-profielen.ts  fictieve gebruikers (Utrecht)
 │       │   └── index.ts
-│       └── test/                  scenario's + simulatie met 20.000 acties
+│       └── test/                  scenario's, avonden + simulatie met 20.000 acties
 ├── apps/
 │   ├── web/                 ← stap 2: Next.js-prototype met demopaneel (klaar)
 │   │   ├── app/                   layout, pagina, stijl, app-icoon
 │   │   ├── components/            schermen, chat, demopaneel
 │   │   ├── lib/demo.ts            motor in de browser + fictieve gebruikers
+│   │   ├── lib/agenda.ts          pilotavonden plannen, datum- en tijdteksten
 │   │   └── public/mo/             Mo per plek, iconen (uit de aangeleverde Mo-beelden)
 │   └── ios/                 ← stap 5: Expo / React Native
 └── supabase/                ← stap 3: migraties, policies, functies
@@ -259,8 +279,9 @@ mimic/
 ## 14a. Webprototype (stap 2)
 
 - **Wat het is:** de complete hoofdflow uit §4 als mobiele webapp. De motor draait in de browser; er is geen server, geen account en geen sleutel nodig.
-- **Jij bent Sanne.** De andere mensen zijn fictief en reageren vanzelf: na binnenkomen komt Daan na een paar seconden binnen, later Youssef en Bram. Lotte, Eva, Noor en Sam zijn al binnen, zodat de drukte-meter leeft.
-- **Demopaneel** (blauwe tab rechts): speel de ander (ja/nee, bericht, Mo roepen, afronden, blokkeren, verbinding weg), zet de tijd vooruit (+1 min, +2 min, +15 min, +1 dag), laat mensen binnenkomen of gaan, zet automatisch reageren uit, en lees het logboek. Met "Demo opnieuw" begin je schoon.
+- **Jij bent Sanne.** De andere mensen zijn fictief en reageren vanzelf. De eerstvolgende woensdagavond in de Kroeg is gepland en een tiental gasten heeft zich al aangemeld. Daan, Thomas en Ruben liken jou zodra jij je aanmeldt (dat zie je niet). Like je Daan, dan is hij je eerste voorstel.
+- **Openingstijd in de demo:** op het avondscherm staat *Demo: zet de klok op 20:00*. Dan gaat de deur open en druppelen de gasten binnen. Na de eerste minuut stelt Mo iedereen voor.
+- **Demopaneel** (blauwe tab rechts): speel de ander (ja/nee, bericht, Mo roepen, afronden, blokkeren, verbinding weg), zet de klok op openingstijd, laatste ronde of sluitingstijd, zet de tijd vooruit (+1 min, +2 min, +15 min, +1 dag), laat mensen binnenkomen of gaan, zet automatisch reageren uit, en lees het logboek. Met "Demo opnieuw" begin je schoon.
 - **Opslag:** alleen in deze browsertab (sessionStorage). Vernieuwen houdt je stand vast; een nieuwe tab begint opnieuw.
 - **Nog fictief:** profielfoto's (initialen op een warme kleur), plekfoto's (uitsneden uit het eerste ontwerpbeeld, lage resolutie), het beeldmerk (Mo's hoofd als tijdelijk icoon) en Mo's teksten (gescript).
 - **Geen spelregels in de webapp.** De demo-laag doet alleen simulatie; elke beslissing komt uit `@mimic/motor`.
@@ -278,7 +299,7 @@ mimic/
 
 | Stap | Inhoud | Klaar als |
 |---|---|---|
-| **1. Motor** ✅ | `@mimic/motor` met alle spelregels uit §3–§9, demo-profielen, scenario-tests en een simulatie die de invarianten bewaakt | `npm test` groen (30 tests) |
+| **1. Motor** ✅ | `@mimic/motor` met alle spelregels uit §3–§9, inclusief avonden, demo-profielen, scenario-tests en een simulatie die de invarianten bewaakt | `npm test` groen (43 tests) |
 | **2. Webprototype** ✅ | Next.js op Vercel, alle schermen uit §4 met Mo, drukte en score. Draait volledig op de motor in de browser, zonder sleutels. **Demopaneel** om de andere persoon te besturen (ja/nee, reageren, stil worden, verbinding weg, tijd vooruit) | alle toestanden uit §5 doorlopen op een telefoon |
 | **3. Supabase** | auth, tabellen en RLS uit §13, actie-endpoint dat de motor op de server draait, realtime chat en aanwezigheid, private foto-opslag, geplande tik | twee echte accounts in twee browsers; RLS-tests groen |
 | **4. Klaar voor pilot** | melden/moderatie, accountverwijdering, privacyverklaring, DPIA, 18+-controle, Mo door illustrator | checklist §10 afgevinkt |
@@ -305,7 +326,9 @@ mimic/
 3. **Mo laten natekenen** door een illustrator als vaste set houdingen; neutraal glas in de Kroeg.
 4. **Drukte-drempels** afstemmen op het verwachte aantal pilotgebruikers.
 5. **DPIA en privacyverklaring** voor het matchingveld (§10).
-6. **Avondconcept in onderzoek:** plekken met vaste openingstijden (kroeg 's avonds, koffietent overdag, festival in het weekend), vooraf liken, en een maximum aantal mensen per avond. Vervangt mogelijk "één groep, altijd open". De tekst in *Zo werkt Mimic* verwijst al naar likes.
+6. **Openingstijden voor Koffie en Festival** vastleggen zodra de kroegavond loopt (voorstel: Koffie zaterdagochtend, Festival zaterdagmiddag).
+7. **Bewaren en liken samenvoegen?** "Bewaren" (na een gesprek, voor het seintje "weer vrij") en "liken" (vooraf, per avond) lijken op elkaar. Na de pilot bekijken of één begrip genoeg is.
+8. **No-shows:** wie zich aanmeldt maar niet komt, houdt een plek bezet. Later eventueel een bevestiging op de dag zelf.
 
 ## 19. Beslislog
 
@@ -323,3 +346,7 @@ mimic/
 | 5 dec 2026 | Stap 1 opgeleverd: `@mimic/motor` (`motor-5dec-A`) |
 | 5 dec 2026 | Bestaande GitHub- en Vercel-accounts van MP, eigen projecten; Supabase in een eigen organisatie |
 | 5 dec 2026 | Stap 2 opgeleverd: webprototype (`web-5dec-A`) met demopaneel; na een gesprek sta je op pauze en kies je zelf Terug naar binnen |
+| 5 dec 2026 | Beginscherm met de drie sferen; nieuw *Zo werkt Mimic* als wegklikbaar blad (`web-5dec-B`) |
+| 5 dec 2026 | **Avondconcept** vervangt "één groep, altijd open": plekken met vaste openingstijden, vooraf aanmelden en privé liken (max. 7), wachtlijst, binnenlopen als er plek is |
+| 5 dec 2026 | Pilot: Kroeg woensdag 20:00–22:30, heteroseksueel, 20 vrouwen + 20 mannen |
+| 5 dec 2026 | Volgorde voorstellen: wederzijdse like → eenzijdige like → andere passende mensen; eerste minuut binnendruppelen; laatste ronde 30 min voor sluiting (`motor-5dec-B`, `web-5dec-C`) |

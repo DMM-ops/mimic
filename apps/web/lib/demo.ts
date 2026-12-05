@@ -2,9 +2,15 @@ import {
   DEMO_PROFIELEN,
   MimicFout,
   actieveKennismaking,
+  gastenlijst,
+  groepVoor,
   leegWereld,
+  openAvond,
   openUitnodiging,
+  volgendeAvond,
   voerUit,
+  type Avond,
+  type Plek,
   type Actie,
   type Gebeurtenis,
   type GebruikerId,
@@ -12,6 +18,8 @@ import {
   type MoUitleg,
   type Wereld,
 } from '@mimic/motor';
+import { pilotAvonden } from './agenda';
+import { DEMO_GASTEN } from './demo-gasten';
 
 /**
  * Demo-laag voor het webprototype. Draait de motor in de browser en speelt de andere gebruikers.
@@ -19,11 +27,11 @@ import {
  * (klok, hartslag, fictieve gebruikers die reageren) en wat de interface moet onthouden.
  */
 
-export const WEB_VERSIE = 'web-5dec-B';
+export const WEB_VERSIE = 'web-5dec-C';
 export const JIJ: GebruikerId = 'jij';
 
 const HARTSLAG_MS = 20_000;
-const OPSLAG = 'mimic-demo-v1';
+const OPSLAG = 'mimic-demo-v2';
 
 /** Wat de fictieve gebruikers zeggen in een gesprek met jou. */
 const ZINNEN: Record<string, string[]> = {
@@ -74,6 +82,8 @@ export interface DemoStaat {
   anderWilVervolg: boolean;
   /** Voorbij het beginscherm. */
   gestart: boolean;
+  /** De plek waarvan je de agenda bekijkt. */
+  gekozenPlek?: Plek;
   /** 'Zo werkt Mimic' weggeklikt. */
   regelsGezien: boolean;
   moMeldingen: MoMelding[];
@@ -91,11 +101,17 @@ export interface DemoStaat {
 }
 
 const EENMALIG: MoUitleg[] = ['een_tegelijk', 'niemand_beschikbaar'];
-const OP_AFRONDINGSSCHERM: MoUitleg[] = ['afronden_kies_vervolg', 'geen_vervolg', 'eerst_vervolg_afronden', 'vervolg_verlopen'];
+/** Deze gasten melden zich niet aan en lopen later zelf binnen. */
+const LOOPT_BINNEN = ['bram', 'koen'];
+/** Wie jou al liket (privé; jij ziet dit niet). */
+const BOT_LIKES: [GebruikerId, GebruikerId][] = [['daan', JIJ], ['thomas', JIJ], ['ruben', JIJ]];
+const OP_AFRONDINGSSCHERM: MoUitleg[] = ['afronden_kies_vervolg', 'geen_vervolg', 'eerst_vervolg_afronden', 'vervolg_verlopen', 'sluitingstijd'];
+/** Dit zegt het scherm zelf al; geen los wolkje nodig. */
+const NIET_ALS_WOLKJE: MoUitleg[] = ['binnendruppelen', 'avond_open'];
 
 function beginStaat(): DemoStaat {
   return {
-    wereld: leegWereld(DEMO_PROFIELEN),
+    wereld: leegWereld([...DEMO_PROFIELEN, ...DEMO_GASTEN]),
     offset: 0,
     stil: {},
     auto: true,
@@ -148,7 +164,7 @@ export class Demo {
 
   start() {
     if (this.klok) return;
-    if (Object.keys(this.staat.wereld.aanwezig).length === 0) this.vulZaal();
+    this.planAgenda();
     this.klok = setInterval(() => this.elkeSeconde(), 1000);
   }
 
@@ -171,12 +187,44 @@ export class Demo {
     this.doe({ type: 'tik' }, true);
   }
 
-  /** Een paar mensen zijn al binnen, zodat het leeft. */
-  private vulZaal() {
-    const plekken = { lotte: 'kroeg', eva: 'kroeg', noor: 'koffie', sam: 'festival' } as const;
-    for (const [id, plek] of Object.entries(plekken)) this.doe({ type: 'binnenkomen', door: id, plek }, true);
-    // Noor staat even op pauze, zodat Daan straks aan jou wordt voorgesteld (langste wachttijd gaat voor).
-    this.doe({ type: 'pauzeren', door: 'noor' }, true);
+  /**
+   * Plant de komende pilotavonden en vult de gastenlijst met fictieve gasten.
+   * Een paar gasten liken jou al, zodat je kunt zien hoe wederzijdse likes voorgaan.
+   */
+  private planAgenda() {
+    for (const avond of pilotAvonden(this.nu())) {
+      if (this.staat.wereld.avonden[avond.id]) continue;
+      this.doe({ type: 'plan_avond', avond }, true);
+      const av = this.staat.wereld.avonden[avond.id]!;
+      const gasten = Object.values(this.staat.wereld.profielen).filter(
+        (p) => p.id !== JIJ && !LOOPT_BINNEN.includes(p.id) && groepVoor(av, p),
+      );
+      for (const p of gasten) this.doe({ type: 'aanmelden', door: p.id, avond: av.id }, true);
+      // Gasten liken elkaar ook een beetje.
+      // Wie jou al liket, laat de rest met rust: zo blijft het verhaal van de demo duidelijk.
+      const jouwFans = BOT_LIKES.map(([door]) => door);
+      for (const p of gasten.filter((x) => !jouwFans.includes(x.id))) {
+        const lijst = gastenlijst(this.staat.wereld, av.id, p.id).filter((x) => x.id !== JIJ && !jouwFans.includes(x.id));
+        for (const x of lijst.slice(p.id.length % 3, (p.id.length % 3) + 2)) this.doe({ type: 'like', door: p.id, avond: av.id, wie: x.id }, true);
+      }
+    }
+  }
+
+  /** De avond die voor deze plek nu telt: open, of anders de eerstvolgende. */
+  avondVoor(plek: Plek): Avond | undefined {
+    return openAvond(this.staat.wereld, plek, this.nu()) ?? volgendeAvond(this.staat.wereld, plek, this.nu());
+  }
+
+  /** Demo: zet de klok op een tijdstip (bijv. openingstijd). */
+  springNaar(tijd: number) {
+    const sprong = tijd - this.nu();
+    if (sprong <= 0) return;
+    if (Object.keys(this.staat.wereld.aanwezig).length === 0) {
+      this.zet({ offset: this.staat.offset + sprong, logboek: [...this.staat.logboek, '⏩ klok verzet'].slice(-40) });
+      this.doe({ type: 'tik' });
+    } else {
+      this.tijdVooruit(sprong);
+    }
   }
 
   /* ---------- acties ---------- */
@@ -202,29 +250,22 @@ export class Demo {
   jij(actie: DistributiveOmit<Exclude<Actie, { type: 'tik' }>, 'door'>): boolean {
     this.laatsteHartslag[JIJ] = this.nu();
     const gelukt = this.doe({ ...actie, door: JIJ } as Actie);
-    if (gelukt && actie.type === 'binnenkomen' && this.staat.auto) this.verwelkom();
-    return gelukt;
-  }
-
-  /** Na jou komen er vanzelf een paar mensen binnen die bij je passen. */
-  private verwelkom() {
-    const komst: [GebruikerId, number, 'kroeg' | 'koffie' | 'festival'][] = [
-      ['daan', 5000, 'kroeg'],
-      ['youssef', 70_000, 'koffie'],
-      ['bram', 140_000, 'festival'],
-    ];
-    for (const [id, ms, plek] of komst) {
-      this.later(ms, () => {
-        if (this.staat.auto && !this.staat.wereld.aanwezig[id]) this.doe({ type: 'binnenkomen', door: id, plek });
-      });
+    // Zodra jij op de gastenlijst staat, liken een paar gasten jou (privé; jij ziet dat niet).
+    if (gelukt && actie.type === 'aanmelden') {
+      for (const [door] of BOT_LIKES) this.doe({ type: 'like', door, avond: actie.avond, wie: JIJ }, true);
     }
+    return gelukt;
   }
 
   /** Demopaneel: laat iemand binnenkomen of vertrekken. */
   laatBinnenkomen(id: GebruikerId) {
-    const plekken = ['koffie', 'kroeg', 'festival'] as const;
+    const av = openAvond(this.staat.wereld, 'kroeg', this.nu());
+    if (!av) {
+      this.zet({ fout: 'De kroeg is nog dicht. Zet eerst de klok op openingstijd.' });
+      return;
+    }
     this.laatsteHartslag[id] = this.nu();
-    this.doe({ type: 'binnenkomen', door: id, plek: plekken[id.length % 3]! });
+    this.doe({ type: 'binnenkomen', door: id, avond: av.id });
   }
   laatVertrekken(id: GebruikerId) {
     this.doe({ type: 'vertrekken', door: id });
@@ -250,7 +291,7 @@ export class Demo {
         if (g.type === 'mo_uitleg') {
           const dubbel = opAfronding && OP_AFRONDINGSSCHERM.includes(g.sleutel);
           const al = moMeldingen.some((m) => m.sleutel === g.sleutel);
-          if (!dubbel && !al && !(EENMALIG.includes(g.sleutel) && eenmalig.includes(g.sleutel))) {
+          if (!dubbel && !al && !NIET_ALS_WOLKJE.includes(g.sleutel) && !(EENMALIG.includes(g.sleutel) && eenmalig.includes(g.sleutel))) {
             moMeldingen = [...moMeldingen, { id: ++teller, sleutel: g.sleutel }];
             if (EENMALIG.includes(g.sleutel)) eenmalig = [...eenmalig, g.sleutel];
           }
@@ -264,6 +305,9 @@ export class Demo {
         if (g.type === 'vervolg_gestart' && !opAfronding) {
           toasts = [...toasts, { id: ++teller, tekst: 'Jullie willen allebei verder. Je vindt het gesprek bij Contacten.' }];
         }
+        if (g.type === 'avond_open') {
+          toasts = [...toasts, { id: ++teller, tekst: 'De kroeg is open! Kom binnen.' }];
+        }
         if (g.type === 'vervolg_beeindigd') {
           toasts = [...toasts, { id: ++teller, tekst: 'Een vervolgcontact is afgerond.' }];
         }
@@ -271,6 +315,7 @@ export class Demo {
       if (this.staat.auto) this.laatAnderenReageren(g);
     }
     this.zet({ moMeldingen, eenmaligGezien: eenmalig, toasts, bedanktVan: bedankt, moAnimatie, teller });
+    if (gebeurtenissen.some((g) => g.type === 'avond_dicht')) this.later(500, () => this.planAgenda());
   }
 
   /** Fictieve gebruikers reageren vanzelf, zodat je de demo alleen kunt doorlopen. */
@@ -278,6 +323,15 @@ export class Demo {
     const bots = g.voor.filter((id) => id !== JIJ);
     for (const bot of bots) {
       switch (g.type) {
+        case 'avond_open':
+          // Wie zich aanmeldde, komt binnen druppelen.
+          this.later(800 + Math.random() * 7000, () => {
+            const av = this.staat.wereld.avonden[g.avond];
+            if (!av || av.gesloten || this.staat.wereld.aanwezig[bot] || this.staat.stil[bot]) return;
+            this.laatsteHartslag[bot] = this.nu();
+            this.doe({ type: 'binnenkomen', door: bot, avond: av.id }, true);
+          });
+          break;
         case 'uitnodiging': {
           const metJou = this.staat.wereld.uitnodigingen[g.uitnodiging]?.deelnemers.includes(JIJ);
           this.later(metJou ? 3500 : 1500 + Math.random() * 2000, () => {
@@ -435,7 +489,7 @@ export class Demo {
     this.verwerk(alle);
   }
 
-  zetInstelling(w: Partial<Pick<DemoStaat, 'auto' | 'anderZegtJa' | 'anderWilVervolg' | 'regelsGezien' | 'gestart'>>) {
+  zetInstelling(w: Partial<Pick<DemoStaat, 'auto' | 'anderZegtJa' | 'anderWilVervolg' | 'regelsGezien' | 'gestart' | 'gekozenPlek'>>) {
     this.zet(w);
   }
 
@@ -493,10 +547,14 @@ export function laatsteKennismaking(w: Wereld, id: GebruikerId): Kennismaking | 
 }
 
 function beschrijf(a: Actie): string {
-  if (a.type === 'tik') return 'tik';
+  if (a.type === 'tik' || a.type === 'plan_avond') return a.type;
   const wie = a.door === JIJ ? 'Jij' : a.door;
   switch (a.type) {
-    case 'binnenkomen': return `${wie} komt binnen (${a.plek})`;
+    case 'binnenkomen': return `${wie} komt binnen`;
+    case 'aanmelden': return `${wie} meldt zich aan`;
+    case 'afmelden': return `${wie} meldt zich af`;
+    case 'like': return `${wie} liket ${a.wie === JIJ ? 'jou' : a.wie}`;
+    case 'unlike': return `${wie} haalt like weg`;
     case 'antwoorden': return `${wie} zegt ${a.ja ? 'ja' : 'nee'}`;
     case 'bericht': return `${wie}: “${a.tekst.slice(0, 40)}”`;
     case 'roep_mo': return `${wie} roept Mo`;
@@ -518,6 +576,12 @@ function foutTekst(e: MimicFout): string {
     termijn_voorbij: 'De tijd om te kiezen is voorbij.',
     lege_tekst: 'Typ eerst een bericht.',
     niet_toegestaan: 'Dat is niet mogelijk.',
+    gesloten: 'De kroeg is nu dicht.',
+    vol: 'Het is vol. Meld je aan voor de wachtlijst.',
+    past_niet: 'Deze avond is voor een andere doelgroep.',
+    niet_aangemeld: 'Meld je eerst aan.',
+    al_aangemeld: 'Je bent al aangemeld.',
+    max_likes: 'Je hebt al 7 likes. Haal er eerst een weg.',
   };
   return teksten[e.code] ?? 'Dat lukte niet.';
 }

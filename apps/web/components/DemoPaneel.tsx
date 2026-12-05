@@ -1,6 +1,6 @@
 'use client';
 
-import { MOTOR_VERSIE, actieveKennismaking, openUitnodiging } from '@mimic/motor';
+import { LAATSTE_RONDE_MS, MOTOR_VERSIE, actieveKennismaking, isOpen, openUitnodiging } from '@mimic/motor';
 import { JIJ, WEB_VERSIE, laatsteKennismaking, type Demo, type DemoStaat } from '@/lib/demo';
 
 const STATUS: Record<string, string> = {
@@ -21,6 +21,7 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
   const u = openUitnodiging(w, JIJ);
   const k = actieveKennismaking(w, JIJ);
   const vorige = !k ? laatsteKennismaking(w, JIJ) : undefined;
+  const kroeg = demo.avondVoor('kroeg');
   const kanVervolgKiezen = vorige?.status === 'afgerond' && vorige.vervolgStatus === 'open' && anderId && !(anderId in vorige.vervolgKeuzes);
 
   return (
@@ -79,6 +80,19 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
         Na afronden wil de ander verder
       </label>
 
+      <h3>De kroegavond</h3>
+      <div className="rij">
+        {kroeg && !isOpen(kroeg, demo.nu()) && (
+          <button className="d" onClick={() => demo.springNaar(kroeg.begin)}>Klok naar openingstijd</button>
+        )}
+        {kroeg && isOpen(kroeg, demo.nu()) && (
+          <>
+            <button className="d" onClick={() => demo.springNaar(kroeg.eind - LAATSTE_RONDE_MS)}>Naar laatste ronde</button>
+            <button className="d" onClick={() => demo.springNaar(kroeg.eind)}>Naar sluitingstijd</button>
+          </>
+        )}
+      </div>
+
       <h3>Jij en de tijd</h3>
       <div className="rij">
         <button className={`d${staat.stil[JIJ] ? ' aan' : ''}`} onClick={() => demo.zetStil(JIJ, !staat.stil[JIJ])}>
@@ -113,12 +127,14 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
 
       <h3>Zo test je alles</h3>
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5, color: '#c7dbe8' }}>
-        <li><b>Dubbele ja:</b> ga binnen, wacht op Daan, zeg ja.</li>
+        <li><b>Avond:</b> kies Kroeg, meld je aan, like Daan, en zet de klok op openingstijd. Daan liket jou ook: hij is je eerste voorstel.</li>
+        <li><b>Dubbele ja:</b> ga binnen en zeg ja.</li>
         <li><b>Geen match:</b> zet “zegt ja” uit, of kies zelf nee.</li>
         <li><b>Verlopen:</b> zet automatisch uit, zeg ja, dan +2 min.</li>
         <li><b>Mo:</b> roep Mo, of geef 1 of 2 {''}pinda’s.</li>
         <li><b>Onderbreking:</b> “Verbinding weg” bij de ander, +15 min. Of je eigen verbinding, korter dan 15 min.</li>
-        <li><b>Vervolg en max. 3:</b> rond af, kies ja; herhaal met Youssef, Bram en anderen.</li>
+        <li><b>Vervolg en max. 3:</b> rond af, kies ja; herhaal met anderen.</li>
+        <li><b>Sluitingstijd:</b> “Naar laatste ronde”, dan “Naar sluitingstijd”.</li>
         <li><b>Blokkeren:</b> via ⋯ in de chat, of “Blokkeert jou”.</li>
       </ul>
 

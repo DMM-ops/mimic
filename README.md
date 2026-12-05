@@ -2,7 +2,7 @@
 
 **Online ontmoeten - zoals in het echte leven.**
 
-Mimic is een datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst: één kennismaking tegelijk, alleen bij twee keer ja, en weglopen kan altijd. Mo de spotlijster is de wingman.
+Mimic is een datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst. Elke plek is open op vaste tijden; je meldt je aan, liket privé wie je leuk lijkt, en als de deur opengaat stelt Mo je één voor één voor. Eén kennismaking tegelijk, alleen bij twee keer ja, en weglopen kan altijd. Mo de spotlijster is de wingman.
 
 Lees eerst **[ARCHITECTUUR.md](./ARCHITECTUUR.md)**: daar staan de spelregels, het ontwerp en de planning.
 
@@ -21,22 +21,23 @@ npm run dev        # webprototype op http://localhost:3000
 
 | Onderdeel | Map | Status |
 |---|---|---|
-| Motor met alle spelregels | `packages/motor` | ✅ `motor-5dec-A` |
-| Webprototype met demopaneel | `apps/web` | ✅ `web-5dec-A` |
+| Motor met alle spelregels, inclusief avonden | `packages/motor` | ✅ `motor-5dec-B` |
+| Webprototype met avond, gastenlijst en demopaneel | `apps/web` | ✅ `web-5dec-C` |
 | Backend (Supabase) | `supabase` | stap 3 |
 | iPhone-app (Expo) | `apps/ios` | stap 5 |
 
 ## De motor in het kort
 
 ```ts
-import { leegWereld, voerUit, DEMO_PROFIELEN } from '@mimic/motor';
+import { leegWereld, voerUit, DEMO_PROFIELEN, PILOT_AVOND } from '@mimic/motor';
 
+const nu = Date.now();
 let wereld = leegWereld(DEMO_PROFIELEN);
-let nu = Date.now();
 
-({ wereld } = voerUit(wereld, { type: 'binnenkomen', door: 'jij', plek: 'kroeg' }, nu));
-const uit = voerUit(wereld, { type: 'binnenkomen', door: 'daan', plek: 'koffie' }, nu + 1000);
-// uit.gebeurtenissen → [{ type: 'mo_uitleg', ... }, { type: 'uitnodiging', voor: ['jij', 'daan'], ... }]
+// Een kroegavond plannen (20 vrouwen + 20 mannen), aanmelden en privé liken.
+({ wereld } = voerUit(wereld, { type: 'plan_avond', avond: { id: 'wo', plek: 'kroeg', begin: nu, eind: nu + 9_000_000, groepen: PILOT_AVOND.groepen } }, nu));
+({ wereld } = voerUit(wereld, { type: 'aanmelden', door: 'jij', avond: 'wo' }, nu));
+({ wereld } = voerUit(wereld, { type: 'binnenkomen', door: 'jij', avond: 'wo' }, nu));
 ```
 
 Elke actie geeft een nieuwe wereld en een lijst gebeurtenissen terug. Elke gebeurtenis zegt voor wie ze bedoeld is (`voor`), zodat de interface alleen toont wat iemand mag zien.

@@ -10,6 +10,18 @@ import {
   type Wereld,
 } from '../src';
 
+export const OPEN_AVOND = {
+  id: 'altijd',
+  plek: 'kroeg' as const,
+  begin: -(10 ** 9), // al lang open: geen binnendruppelen in deze tests
+  eind: 10 ** 13,
+  groepen: [
+    { geslacht: 'vrouw' as const, plaatsen: 100 },
+    { geslacht: 'man' as const, plaatsen: 100 },
+    { geslacht: 'nonbinair' as const, plaatsen: 100 },
+  ],
+};
+
 /** Kleine testopstelling: houdt wereld en klok bij en controleert na elke stap de invarianten. */
 export class Spel {
   wereld: Wereld;
@@ -19,6 +31,8 @@ export class Spel {
 
   constructor(extra: Profiel[] = []) {
     this.wereld = leegWereld([...DEMO_PROFIELEN, ...extra]);
+    // Standaard een avond die altijd open is, met ruim plek voor iedereen.
+    this.wereld = voerUit(this.wereld, { type: 'plan_avond', avond: OPEN_AVOND }, 0).wereld;
   }
 
   doe(actie: Actie): Gebeurtenis[] {
@@ -37,7 +51,7 @@ export class Spel {
 
   binnen(...ids: string[]): void {
     for (const id of ids) {
-      this.doe({ type: 'binnenkomen', door: id, plek: 'kroeg' });
+      this.doe({ type: 'binnenkomen', door: id, avond: OPEN_AVOND.id });
       this.nu += 1000;
     }
   }

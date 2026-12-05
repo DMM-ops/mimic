@@ -1,7 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { UITNODIGING_GELDIG_MS, drukte, type Kennismaking, type Plek, type Uitnodiging } from '@mimic/motor';
+import {
+  KOPPELEN_NA_OPENING_MS,
+  UITNODIGING_GELDIG_MS,
+  aantalAangemeld,
+  drukte,
+  isOpen,
+  likeRang,
+  totaalPlaatsen,
+  type Kennismaking,
+  type Uitnodiging,
+} from '@mimic/motor';
+import { datumTekst, tijdTekst } from '@/lib/agenda';
 import { JIJ, type Demo, type DemoStaat } from '@/lib/demo';
 import { PLEKKEN, PLEK_VOLGORDE } from '@/lib/plekken';
 import { useNu } from '@/lib/useDemo';
@@ -81,8 +92,8 @@ export function ZoWerktMimic({ demo }: Props) {
 /* ---------------- 2. Plek kiezen ---------------- */
 
 export function PlekKiezen({ demo, staat }: Props) {
-  const [gekozen, kies] = useState<Plek>('kroeg');
-  const d = drukte(staat.wereld);
+  const nu = useNu(demo, 5000);
+  const kroeg = demo.avondVoor('kroeg');
   return (
     <main className="scherm">
       <div className="kop">
@@ -91,39 +102,44 @@ export function PlekKiezen({ demo, staat }: Props) {
           Zo werkt Mimic
         </button>
       </div>
-      <div>
-        <h1 className="titel">Waar heb je zin in?</h1>
-        {d.binnen !== undefined && (
-          <p className="klein" style={{ marginTop: 8 }}>
-            Nu {d.binnen} mensen binnen, {d.inGesprek} in gesprek.
-          </p>
-        )}
-      </div>
-      <div role="group" aria-label="Kies een plek" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <h1 className="titel">Waar heb je zin in?</h1>
+      <div role="list" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {PLEK_VOLGORDE.map((id) => {
           const p = PLEKKEN[id];
+          const av = id === 'kroeg' ? kroeg : undefined;
+          const open = av ? isOpen(av, nu) : false;
+          const wanneer = av
+            ? open
+              ? `Nu open tot ${tijdTekst(av.eind)}`
+              : `${datumTekst(av.begin).split(' ')[0]} ${tijdTekst(av.begin)}–${tijdTekst(av.eind)}`
+            : id === 'koffie'
+              ? 'Binnenkort, overdag'
+              : 'Binnenkort, in het weekend';
           return (
-            <button key={id} className={`plekkaart sfeer-${id}`} aria-pressed={gekozen === id} onClick={() => kies(id)}>
-              <div>
-                <div className="naam">{p.naam}</div>
-                <div className="zin">{p.zin}</div>
-                <div style={{ marginTop: 10 }}>
-                  <Iconen plek={id} waarde={d.perPlek[id]} label={`Drukte bij ${p.naam}`} />
+            <div role="listitem" key={id}>
+              <button
+                className={`plekkaart sfeer-${id}`}
+                aria-disabled={!av}
+                onClick={() => av && demo.zetInstelling({ gekozenPlek: id })}
+                aria-label={`${p.naam}: ${wanneer}`}
+              >
+                <div>
+                  <div className="naam">{p.naam}</div>
+                  <div className="zin">{p.zin}</div>
+                  <span className={`wanneer${open ? ' open' : ''}`}>{wanneer}</span>
+                  {av && (
+                    <div className="klein" style={{ marginTop: 6 }}>
+                      {aantalAangemeld(staat.wereld, av.id)} van {totaalPlaatsen(av)} aangemeld
+                    </div>
+                  )}
                 </div>
-              </div>
-              <img className="mo-mini" src={p.mo} alt="" />
-              {gekozen === id && (
-                <span className="vink">
-                  <IcoonVink />
-                </span>
-              )}
-            </button>
+                <img className="mo-mini" src={p.mo} alt="" />
+              </button>
+            </div>
           );
         })}
       </div>
-      <button className="knop knop-primair knop-blok" onClick={() => demo.jij({ type: 'binnenkomen', plek: gekozen })}>
-        Ga naar binnen
-      </button>
+      <p className="klein">De pilot begint met de kroegavond in Utrecht. Koffie en Festival volgen.</p>
     </main>
   );
 }
@@ -131,9 +147,11 @@ export function PlekKiezen({ demo, staat }: Props) {
 /* ---------------- 3. Binnen: wachten of pauze ---------------- */
 
 export function Binnen({ demo, staat }: Props) {
+  const nu = useNu(demo);
   const a = staat.wereld.aanwezig[JIJ]!;
   const p = PLEKKEN[a.plek];
-  const d = drukte(staat.wereld);
+  const d = drukte(staat.wereld, a.avond);
+  const av = staat.wereld.avonden[a.avond];
   const pauze = a.status === 'gepauzeerd';
   return (
     <main className={`scherm sfeer-${a.plek}`}>
@@ -148,7 +166,9 @@ export function Binnen({ demo, staat }: Props) {
         tekst={
           pauze
             ? 'Je staat even op pauze. Niemand krijgt je nu voorgesteld. Kom terug wanneer je zin hebt.'
-            : `Welkom! Ik sta ${p.moPlekje}. Ik kijk wie er binnen is en bij je past. Even geduld.`
+            : av && nu < av.begin + KOPPELEN_NA_OPENING_MS
+              ? `Welkom! Iedereen druppelt nog binnen. Om ${tijdTekst(av.begin + KOPPELEN_NA_OPENING_MS)} stel ik iedereen voor, te beginnen met wie elkaar allebei geliked heeft.`
+              : `Welkom! Ik sta ${p.moPlekje}. Ik kijk wie er binnen is en bij je past. Even geduld.`
         }
       />
       <div className="kaart">
@@ -158,6 +178,7 @@ export function Binnen({ demo, staat }: Props) {
         </div>
         <p className="klein">
           {d.binnen !== undefined ? `${d.binnen} mensen binnen, ${d.inGesprek} in gesprek. Het leeft!` : 'Er zijn nog maar een paar mensen binnen.'}
+          {av ? ` De deur sluit om ${tijdTekst(av.eind)}.` : ''}
         </p>
       </div>
       <div style={{ flex: 1 }} />
@@ -205,6 +226,11 @@ export function Voorstel({ demo, staat, uitnodiging }: Props & { uitnodiging: Ui
       <h1 className="titel-klein">Mo stelt je iemand voor</h1>
       <article className="voorstel" aria-label={`Voorstel: ${ander.voornaam}, ${ander.leeftijd}`}>
         <Foto profiel={ander} />
+        {likeRang(staat.wereld, a.avond, JIJ, anderId) === 0 && (
+          <span style={{ alignSelf: 'flex-start', fontSize: 13, fontWeight: 600, padding: '5px 10px', borderRadius: 9, background: 'var(--oranje)', color: '#fff7ee' }}>
+            Jullie hebben elkaar allebei geliked
+          </span>
+        )}
         <div>
           <span className="naam">{ander.voornaam}</span>
           <span className="tekst">, {ander.leeftijd}</span>
@@ -261,8 +287,10 @@ export function Afronding({ demo, staat, kennismaking: k, onContacten }: Props &
   return (
     <main className={`scherm sfeer-${k.plek} scherm-midden`}>
       <div className="kaart" style={{ alignItems: 'center', textAlign: 'center', padding: 22 }}>
-        <p className="klein">{doorAnder ? ander.voornaam : 'Gesprek afgerond'}</p>
-        <h1 className="titel-klein">{doorAnder ? 'Bedankt voor het gesprek' : `Je rondde het gesprek met ${ander.voornaam} af`}</h1>
+        <p className="klein">{k.reden === 'sluitingstijd' ? `Je gesprek met ${ander.voornaam}` : doorAnder ? ander.voornaam : 'Gesprek afgerond'}</p>
+        <h1 className="titel-klein">
+          {k.reden === 'sluitingstijd' ? 'Sluitingstijd!' : doorAnder ? 'Bedankt voor het gesprek' : `Je rondde het gesprek met ${ander.voornaam} af`}
+        </h1>
       </div>
 
       {!geblokkeerd && gekozen === undefined && k.vervolgStatus === 'open' && (

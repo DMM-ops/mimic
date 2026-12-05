@@ -8,6 +8,18 @@ import type { MoUitleg, Profiel } from './types';
 
 /** Korte uitleg in Mo's praatwolkje: wat er gebeurt en waarom. */
 export const MO_UITLEG: Record<MoUitleg, string> = {
+  aangemeld:
+    'Je staat op de gastenlijst! Kijk wie er nog meer komt en like privé wie je leuk lijkt. Wederzijdse likes stel ik als eerste aan elkaar voor.',
+  wachtlijst:
+    'Het is vol, dus je staat op de wachtlijst. Meldt iemand zich af, dan schuif je vanzelf door. Ik laat het je weten.',
+  van_wachtlijst: 'Goed nieuws: er kwam een plek vrij. Je staat nu op de gastenlijst!',
+  binnengelopen: 'Je liep zomaar binnen en er was nog plek. Welkom!',
+  avond_open: 'De deur is open! Kom binnen, dan stel ik je voor aan je likes.',
+  binnendruppelen:
+    'Fijn dat je er bent! Iedereen druppelt nog even binnen. Over een minuutje stel ik iedereen voor, te beginnen met wie elkaar allebei geliked heeft.',
+  laatste_ronde: 'Laatste ronde! Over een halfuur gaat de deur dicht. Loopt het gesprek goed? Denk alvast aan een vervolg.',
+  sluitingstijd:
+    'Sluitingstijd! Bedankt voor je komst. Wil je met iemand verder? Dat kun je nog 24 uur aangeven.',
   een_tegelijk:
     'Hier praat je met één persoon tegelijk, net als aan de bar. Zo krijgt de ander je volle aandacht.',
   uitnodiging_verlopen:

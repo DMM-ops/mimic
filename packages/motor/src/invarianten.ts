@@ -1,4 +1,5 @@
-import { MAX_VERVOLGCONTACTEN } from './constanten';
+import { bezettePlaatsen } from './agenda';
+import { MAX_LIKES_PER_AVOND, MAX_VERVOLGCONTACTEN } from './constanten';
 import { isGeblokkeerd } from './matching';
 import type { Wereld } from './types';
 
@@ -41,6 +42,25 @@ export function controleerInvarianten(w: Wereld): string[] {
   }
   for (const u of uitnodigingen) {
     if (u.status === 'open' && isGeblokkeerd(w, u.deelnemers[0], u.deelnemers[1])) fouten.push(`${u.id}: uitnodiging ondanks blokkade`);
+  }
+  for (const av of Object.values(w.avonden)) {
+    for (const groep of av.groepen) {
+      const bezet = bezettePlaatsen(w, av, groep);
+      if (bezet > groep.plaatsen) fouten.push(`${av.id}: ${bezet} van ${groep.plaatsen} plaatsen bezet (${groep.geslacht})`);
+    }
+    if (av.gesloten && Object.values(w.aanwezig).some((a) => a.avond === av.id)) fouten.push(`${av.id}: gesloten maar er is nog iemand binnen`);
+  }
+  for (const a of Object.values(w.aanwezig)) {
+    const aanm = w.aanmeldingen.find((x) => x.avond === a.avond && x.gebruiker === a.gebruiker && x.status === 'aangemeld');
+    if (!aanm) fouten.push(`${a.gebruiker} is binnen zonder plek op de gastenlijst`);
+  }
+  const perPersoon = new Map<string, number>();
+  for (const l of w.likes) perPersoon.set(`${l.avond}/${l.door}`, (perPersoon.get(`${l.avond}/${l.door}`) ?? 0) + 1);
+  for (const [wie, n] of perPersoon) if (n > MAX_LIKES_PER_AVOND) fouten.push(`${wie} heeft ${n} likes`);
+  for (const u of uitnodigingen) {
+    if (u.status !== 'open') continue;
+    const [a, b] = u.deelnemers.map((d) => w.aanwezig[d]?.avond);
+    if (a !== b) fouten.push(`${u.id}: uitnodiging tussen verschillende avonden`);
   }
   return fouten;
 }

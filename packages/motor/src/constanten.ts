@@ -3,7 +3,7 @@
  * Wijzig een getal alleen samen met ARCHITECTUUR.md (hoofdstuk Spelregels).
  */
 
-export const MOTOR_VERSIE = 'motor-5dec-A';
+export const MOTOR_VERSIE = 'motor-5dec-B';
 
 const MINUUT = 60_000;
 const UUR = 60 * MINUUT;
@@ -36,3 +36,34 @@ export const DRUKTE_DREMPELS = [1, 4, 10, 20, 40] as const;
 
 /** Onder dit aantal mensen binnen toont Mimic geen exacte aantallen, alleen het niveau. */
 export const DRUKTE_MIN_VOOR_AANTAL = 5;
+
+/* ---------------- Avonden ---------------- */
+
+/** Zoveel mensen op de gastenlijst mag je per avond privé liken. */
+export const MAX_LIKES_PER_AVOND = 7;
+
+/**
+ * Binnendruppelen: in de eerste minuut na openingstijd stelt Mo nog niemand voor, zodat iedereen die op tijd
+ * komt binnen is en wederzijdse likes echt voorgaan. Daarna koppelt Mo direct.
+ */
+export const KOPPELEN_NA_OPENING_MS = 1 * MINUUT;
+
+/** Zo lang voor sluitingstijd roept Mo: laatste ronde! */
+export const LAATSTE_RONDE_MS = 30 * MINUUT;
+
+/**
+ * Pilot Utrecht: de Kroeg op woensdag 20:00–22:30, voor heteroseksuelen:
+ * 20 vrouwen die een man zoeken en 20 mannen die een vrouw zoeken.
+ * Koffie (overdag) en Festival (weekend) volgen zodra de kroeg loopt.
+ */
+export const PILOT_AVOND = {
+  plek: 'kroeg' as const,
+  weekdag: 3, // woensdag (0 = zondag)
+  beginUur: 20,
+  beginMinuut: 0,
+  duurMinuten: 150,
+  groepen: [
+    { geslacht: 'vrouw' as const, zoekt: 'man' as const, plaatsen: 20 },
+    { geslacht: 'man' as const, zoekt: 'vrouw' as const, plaatsen: 20 },
+  ],
+};

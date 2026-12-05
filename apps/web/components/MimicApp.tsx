@@ -8,6 +8,7 @@ import { Kennismakingchat, Vervolgchat } from './Chat';
 import { DemoPaneel } from './DemoPaneel';
 import { Avatar, MoWolk } from './onderdelen';
 import { Afronding, Beginscherm, Binnen, PlekKiezen, Voorstel, ZoWerktMimic } from './Schermen';
+import { Avondscherm } from './Avond';
 
 type Tab = 'binnen' | 'contacten';
 
@@ -91,6 +92,15 @@ export default function MimicApp() {
     inhoud = <Voorstel demo={demo} staat={staat} uitnodiging={u} />;
   } else if (w.aanwezig[JIJ]) {
     inhoud = <Binnen demo={demo} staat={staat} />;
+  } else if (staat.gekozenPlek && demo.avondVoor(staat.gekozenPlek)) {
+    inhoud = (
+      <Avondscherm
+        demo={demo}
+        staat={staat}
+        avond={demo.avondVoor(staat.gekozenPlek)!}
+        onTerug={() => demo.zetInstelling({ gekozenPlek: undefined })}
+      />
+    );
   } else {
     inhoud = <PlekKiezen demo={demo} staat={staat} />;
   }

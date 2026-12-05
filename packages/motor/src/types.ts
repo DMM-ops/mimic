@@ -35,6 +35,8 @@ export type AanwezigheidStatus = 'beschikbaar' | 'gepauzeerd' | 'uitgenodigd' | 
 
 export interface Aanwezigheid {
   gebruiker: GebruikerId;
+  /** De avond waarop iemand binnen is. */
+  avond: string;
   plek: Plek;
   status: AanwezigheidStatus;
   /** Sinds wanneer iemand wacht op een voorstel; langste wachttijd gaat voor. */
@@ -42,6 +44,47 @@ export interface Aanwezigheid {
   laatstGezien: Tijd;
   /** Voorkomt dat 'niemand beschikbaar' bij elke tik opnieuw komt. */
   niemandGemeld: boolean;
+}
+
+/* ---------------- Avonden ---------------- */
+
+/** Een groep plaatsen op een avond, bijvoorbeeld 20 vrouwen die een man zoeken. */
+export interface AvondGroep {
+  geslacht: Matchgeslacht;
+  /** Wie deze groep zoekt. Leeg = maakt niet uit. */
+  zoekt?: Matchgeslacht;
+  plaatsen: number;
+}
+
+/** Een plek is open op vaste tijden: de kroeg op woensdagavond, de koffietent overdag. */
+export interface Avond {
+  id: string;
+  plek: Plek;
+  begin: Tijd;
+  eind: Tijd;
+  groepen: AvondGroep[];
+  /** Wat de motor al gemeld heeft. */
+  openGemeld: boolean;
+  laatsteRondeGemeld: boolean;
+  gesloten: boolean;
+}
+
+export type AanmeldStatus = 'aangemeld' | 'wachtlijst' | 'afgemeld';
+
+export interface Aanmelding {
+  avond: string;
+  gebruiker: GebruikerId;
+  tijd: Tijd;
+  status: AanmeldStatus;
+  /** Binnengelopen zonder vooraf aan te melden. */
+  binnengelopen: boolean;
+}
+
+/** Privé like voor iemand op de gastenlijst van een avond. */
+export interface Like {
+  avond: string;
+  door: GebruikerId;
+  wie: GebruikerId;
 }
 
 export type UitnodigingStatus = 'open' | 'geaccepteerd' | 'afgewezen' | 'verlopen' | 'ingetrokken';
@@ -62,7 +105,7 @@ export interface Bericht {
   tijd: Tijd;
 }
 
-export type AfrondReden = 'afgerond' | 'afwezig' | 'geblokkeerd';
+export type AfrondReden = 'afgerond' | 'afwezig' | 'geblokkeerd' | 'sluitingstijd';
 export type VervolgKeuzeStatus = 'open' | 'geen' | 'wacht_op_ruimte' | 'gestart' | 'verlopen' | 'niet_mogelijk';
 
 export interface Kennismaking {
@@ -103,6 +146,9 @@ export interface Afkoeling { paar: [GebruikerId, GebruikerId]; tot: Tijd }
 
 export interface Wereld {
   profielen: Record<GebruikerId, Profiel>;
+  avonden: Record<string, Avond>;
+  aanmeldingen: Aanmelding[];
+  likes: Like[];
   aanwezig: Record<GebruikerId, Aanwezigheid>;
   uitnodigingen: Record<string, Uitnodiging>;
   kennismakingen: Record<string, Kennismaking>;
@@ -117,7 +163,12 @@ export interface Wereld {
 /* ---------------- Acties ---------------- */
 
 export type Actie =
-  | { type: 'binnenkomen'; door: GebruikerId; plek: Plek }
+  | { type: 'plan_avond'; avond: Omit<Avond, 'openGemeld' | 'laatsteRondeGemeld' | 'gesloten'> }
+  | { type: 'aanmelden'; door: GebruikerId; avond: string }
+  | { type: 'afmelden'; door: GebruikerId; avond: string }
+  | { type: 'like'; door: GebruikerId; avond: string; wie: GebruikerId }
+  | { type: 'unlike'; door: GebruikerId; avond: string; wie: GebruikerId }
+  | { type: 'binnenkomen'; door: GebruikerId; avond: string }
   | { type: 'pauzeren'; door: GebruikerId }
   | { type: 'hervatten'; door: GebruikerId }
   | { type: 'vertrekken'; door: GebruikerId }
@@ -138,6 +189,14 @@ export type Actie =
 /* ---------------- Gebeurtenissen (wat de interface toont) ---------------- */
 
 export type MoUitleg =
+  | 'aangemeld'
+  | 'wachtlijst'
+  | 'van_wachtlijst'
+  | 'binnengelopen'
+  | 'avond_open'
+  | 'binnendruppelen'
+  | 'laatste_ronde'
+  | 'sluitingstijd'
   | 'een_tegelijk'
   | 'uitnodiging_verlopen'
   | 'niet_beantwoord'
@@ -163,7 +222,9 @@ export type Gebeurtenis =
   | { type: 'vervolg_beeindigd'; voor: GebruikerId[]; vervolg: string }
   | { type: 'weer_vrij'; voor: GebruikerId[]; wie: GebruikerId }
   | { type: 'mo_uitleg'; voor: GebruikerId[]; sleutel: MoUitleg }
-  | { type: 'vertrokken'; voor: GebruikerId[] };
+  | { type: 'vertrokken'; voor: GebruikerId[] }
+  | { type: 'avond_open'; voor: GebruikerId[]; avond: string }
+  | { type: 'avond_dicht'; voor: GebruikerId[]; avond: string };
 
 export interface Uitkomst {
   wereld: Wereld;
@@ -183,7 +244,13 @@ export type FoutCode =
   | 'mo_niet_beschikbaar'
   | 'ongeldige_score'
   | 'lege_tekst'
-  | 'niet_toegestaan';
+  | 'niet_toegestaan'
+  | 'gesloten'
+  | 'vol'
+  | 'past_niet'
+  | 'niet_aangemeld'
+  | 'al_aangemeld'
+  | 'max_likes';
 
 export class MimicFout extends Error {
   constructor(public code: FoutCode, bericht?: string) {

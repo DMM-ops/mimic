@@ -11,7 +11,7 @@ import {
   pastWederzijds,
   voerUit,
 } from '../src';
-import { Spel, profiel } from './hulp';
+import { OPEN_AVOND, Spel, profiel } from './hulp';
 
 const p = (id: string) => DEMO_PROFIELEN.find((x) => x.id === id)!;
 
@@ -365,14 +365,15 @@ describe('drukte', () => {
 
 describe('motor', () => {
   it('verandert de oude wereld nooit', () => {
-    const w = leegWereld(DEMO_PROFIELEN);
+    const w = voerUit(leegWereld(DEMO_PROFIELEN), { type: 'plan_avond', avond: OPEN_AVOND }, 0).wereld;
     const kopie = JSON.parse(JSON.stringify(w));
-    voerUit(w, { type: 'binnenkomen', door: 'jij', plek: 'koffie' }, 0);
+    voerUit(w, { type: 'binnenkomen', door: 'jij', avond: OPEN_AVOND.id }, 0);
     expect(w).toEqual(kopie);
   });
 
   it('houdt alle regels vast bij 20.000 willekeurige acties', () => {
     let w = leegWereld([...DEMO_PROFIELEN, ...['tim', 'joris'].map((id) => profiel(id))]);
+    w = voerUit(w, { type: 'plan_avond', avond: { ...OPEN_AVOND, groepen: OPEN_AVOND.groepen.map((g) => ({ ...g, plaatsen: 5 })) } }, 0).wereld;
     const ids = Object.keys(w.profielen);
     let seed = 42; // mulberry32: reproduceerbaar willekeurig
     const rnd = (n: number) => {
@@ -393,7 +394,10 @@ describe('motor', () => {
       const v = kies(Object.values(w.vervolgen).filter((x) => x.deelnemers.includes(door)));
       const wie = kies(ids)!;
       const acties = [
-        { type: 'binnenkomen', door, plek: kies(['koffie', 'kroeg', 'festival'] as const)! },
+        { type: 'binnenkomen', door, avond: OPEN_AVOND.id },
+        { type: 'aanmelden', door, avond: OPEN_AVOND.id },
+        { type: 'afmelden', door, avond: OPEN_AVOND.id },
+        { type: 'like', door, avond: OPEN_AVOND.id, wie },
         { type: 'pauzeren', door },
         { type: 'hervatten', door },
         { type: 'vertrekken', door },
@@ -414,7 +418,8 @@ describe('motor', () => {
       ] as const;
       // Gedraag je een beetje als een mens: reageer meestal op je eigen uitnodiging; blokkeren en tik zelden.
       const openU = u?.status === 'open' && rnd(2) === 0;
-      const actie = openU ? acties[rnd(5) === 0 ? 6 : 7]! : acties[rnd(rnd(60) === 0 ? acties.length : acties.length - 2)]!;
+      const antwoord = acties.filter((x) => x.type === 'antwoorden');
+      const actie = openU ? antwoord[rnd(5) === 0 ? 0 : 1]! : acties[rnd(rnd(60) === 0 ? acties.length : acties.length - 2)]!;
       try {
         w = voerUit(w, actie, nu).wereld;
         gelukt++;
