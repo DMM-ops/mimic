@@ -18,6 +18,8 @@ export interface PlekInfo {
   moment: string;
   /** 'vanavond', 'vanochtend', 'vanmiddag' */
   dagdeel: string;
+  /** Voor het overzicht: 'De kroegdeuren gaan weer open op'. */
+  weerOpen: string;
   /** 'De kroeg is', 'De koffietent is', 'Het festival is' */
   is: string;
 }
@@ -36,6 +38,7 @@ export const PLEKKEN: Record<Plek, PlekInfo> = {
     samen: 'aan de koffie',
     gaatOpen: 'De koffietent gaat',
     moment: 'Koffieochtend',
+    weerOpen: 'De koffie staat weer klaar op',
     dagdeel: 'vanochtend',
     is: 'De koffietent is',
   },
@@ -52,6 +55,7 @@ export const PLEKKEN: Record<Plek, PlekInfo> = {
     samen: 'in de kroeg',
     gaatOpen: 'De kroeg gaat',
     moment: 'Kroegavond',
+    weerOpen: 'De kroegdeuren gaan weer open op',
     dagdeel: 'vanavond',
     is: 'De kroeg is',
   },
@@ -68,6 +72,7 @@ export const PLEKKEN: Record<Plek, PlekInfo> = {
     samen: 'op het festival',
     gaatOpen: 'De festivalhekken gaan',
     moment: 'Festivalmiddag',
+    weerOpen: 'De festivalpoorten gaan weer open op',
     dagdeel: 'vanmiddag',
     is: 'Het festival is',
   },

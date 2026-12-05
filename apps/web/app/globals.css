@@ -241,6 +241,22 @@ img { display: block; max-width: 100%; }
 .zaal-dicht { position: absolute; inset: 0; z-index: 8; display: grid; place-items: end center; padding-bottom: 14%; pointer-events: none; }
 .zaal-dicht p { font-family: var(--serif); font-size: 30px; color: var(--creme); background: rgba(20,12,9,.75); padding: 14px 24px; border-radius: 16px; }
 
+/* Overzicht: drie repen onder elkaar zolang je nog geen plek koos */
+.zaal-overzicht { display: none; }
+@media (min-width: 1024px) { .zaal-overzicht { display: flex; flex-direction: column; gap: 10px; background: transparent; box-shadow: none; border-radius: 0; } }
+.reep { position: relative; flex: 1; min-height: 0; border: 0; border-radius: 22px; overflow: hidden; background: center / cover no-repeat; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 36px; text-align: left; color: var(--creme); font: inherit; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.reep::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,10,7,.88) 0%, rgba(18,10,7,.55) 45%, rgba(18,10,7,.05) 80%); transition: opacity .3s ease; }
+.reep > * { position: relative; }
+.reep-koffie { background-position: center 40%; }
+.reep-kroeg { background-position: center 35%; }
+.reep-festival { background-position: center 30%; }
+.reep-naam { font-family: var(--serif); font-size: 34px; line-height: 1.1; }
+.reep-wanneer { font-size: 17px; font-weight: 600; }
+.reep-klein { font-size: 14px; color: var(--creme-zacht); }
+button.reep { cursor: pointer; transition: transform .2s ease; }
+button.reep:hover, button.reep:focus-visible { transform: scale(1.01); }
+button.reep:hover::before { opacity: .8; }
+
 /* Gastenband: wie er binnen is, één voor één */
 .gastenband { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; padding: 14px 20px 16px; display: flex; align-items: center; gap: 14px; background: linear-gradient(180deg, rgba(18,10,7,.35), rgba(18,10,7,.78)); backdrop-filter: blur(8px); border-top: 1px solid rgba(255,230,200,.12); }
 .gastenband-kop { flex: none; font-family: var(--serif); font-size: 18px; color: var(--creme); }

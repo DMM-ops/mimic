@@ -11,7 +11,7 @@
 | Eigenaar | Gerjon (Triore) |
 | Documentversie | `arch-5dec-H` |
 | Motorversie | `motor-5dec-D` (zie `MOTOR_VERSIE`) |
-| Webversie | `web-5dec-I` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
+| Webversie | `web-5dec-J` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
 | Status | Stap 1 (motor) en stap 2 (webprototype met avondconcept, Kong en herinneringen) klaar. Volgende: stap 3, Supabase |
 
 ---
@@ -332,6 +332,7 @@ mimic/
 
 - **Mobiel én desktop.** Op mobiel is Mimic de app zoals hij is. Vanaf 1024 px breed staat **links de app** (430 px) en rechts, breed, **de zaal**.
 - **De zaal** is de illustratie van de plek (`public/plekken/zaal-<plek>.jpg`, met Mo achter de bar). Is de plek dicht, dan is het beeld gedimd met "De kroeg gaat open om 20:00". Linksboven een kaartje met openingstijd, aantal binnen, aantal gesprekken en de drukte.
+- **Overzicht vóór de keuze:** zolang je nog geen plek koos (beginscherm, "Waar heb je zin in?"), toont de zaal de drie plekken als repen onder elkaar met hun beeld: "De koffie staat weer klaar op…", "De kroegdeuren gaan weer open op…", "De festivalpoorten gaan weer open op…", plus het aantal op de gastenlijst. Klikken op een reep kiest de plek. Pas na de keuze vult het beeld van die plek de zaal, met "De kroeg gaat weer open op woensdag 9 december om 20:00".
 - **Gastenband:** onderin over het beeld een halfdoorzichtige baan met wie er binnen is. Gasten verschijnen één voor één (in volgorde van binnenkomst) als hoofdje (man of vrouw) met hun voornaam. "Jij" licht oranje op.
 - **Privacy:** de band toont alleen **wie er is**, nooit wie met wie praat of wie wie liket. Het totaal aantal gesprekken staat er wel, zonder namen.
 - **Waarom desktop:** woensdagavond zitten veel mensen met een laptop op de bank; meer ruimte voor sfeer; een goede webversie maakt de pilot minder afhankelijk van Apple (App Review, richtlijn 4.3(b)). Meldingen en de selfie voor Kong blijven het best op de telefoon.
@@ -405,6 +406,7 @@ mimic/
 | 5 dec 2026 | **Desktop met de zaal**: silhouetten zonder namen, alleen je eigen tafel met namen; mobiel blijft gelijk (`web-5dec-G`) |
 | 5 dec 2026 | **Zaal vernieuwd**: illustratie van de plek als beeld, app links, gastenband met hoofdje en voornaam (alleen wie er is, niet wie met wie praat) (`web-5dec-H`) |
 | 5 dec 2026 | **Basis voor Koffie en Festival**: `PILOT_MOMENTEN` per plek in de motor, alle drie kiesbaar in de demo met eigen zaalbeeld, naam (Kroegavond, Koffieochtend, Festivalmiddag) en teksten (`motor-5dec-D`, `web-5dec-I`) |
+| 5 dec 2026 | **Zaal vóór de keuze**: drie repen (koffie, kroeg, festival) met wanneer ze weer opengaan; het volle beeld pas na het kiezen van een plek (`web-5dec-J`) |
 | 5 dec 2026 | Aan de bar bij Mo (tips en gespreksonderwerpen); wisselen van persoon alleen voor de beheerder; barpraatje met een andere gast op de wensenlijst, zonder geroddel (`web-5dec-F`) |
 | 5 dec 2026 | Rollen: **Mo de host** (binnen), **Kong de bouncer** (deur). Nieuwe tekst *Zo werkt Mimic* (9 stappen); Kongs profielcheck bij de eerste aanmelding; "Ik kom" heet "Inchecken" (`web-5dec-E`) |
 | 5 dec 2026 | **Kong de gorilla** als bouncer: deurbeleid op echtheid, gedrag en huisregels, nooit op uiterlijk; Mo binnen, Kong bij de deur |

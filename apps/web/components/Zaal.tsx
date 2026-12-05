@@ -1,10 +1,10 @@
 'use client';
 
 import { useRef } from 'react';
-import { drukte, isOpen, type Avond, type GebruikerId, type Matchgeslacht } from '@mimic/motor';
-import { overTekst, tijdTekst } from '@/lib/agenda';
+import { aantalAangemeld, drukte, isOpen, totaalPlaatsen, type Avond, type GebruikerId, type Matchgeslacht } from '@mimic/motor';
+import { datumTekst, overTekst, tijdTekst } from '@/lib/agenda';
 import { JIJ, type Demo, type DemoStaat } from '@/lib/demo';
-import { PLEKKEN } from '@/lib/plekken';
+import { PLEKKEN, PLEK_VOLGORDE } from '@/lib/plekken';
 import { useNu } from '@/lib/useDemo';
 import { Iconen } from './onderdelen';
 
@@ -12,7 +12,49 @@ import { Iconen } from './onderdelen';
  * De zaal (alleen op desktop): de illustratie van de plek met Mo, en onderin een band met wie er binnen is.
  * Gasten verschijnen één voor één als hoofdje met hun voornaam, in volgorde van binnenkomst.
  * De band laat alleen zien wie er is, nooit wie met wie praat.
+ * Zolang je nog geen plek gekozen hebt, toont de zaal de drie plekken als repen onder elkaar.
  */
+
+/** "woensdag 9 december om 20:00" */
+function opTekst(t: number): string {
+  return `${datumTekst(t).toLowerCase()} om ${tijdTekst(t)}`;
+}
+
+function Overzicht({ demo, staat }: { demo: Demo; staat: DemoStaat }) {
+  const nu = useNu(demo, 5000);
+  const kanKiezen = !!(staat.gestart && staat.regelsGezien);
+  return (
+    <aside className="zaal zaal-overzicht" aria-label="De drie plekken">
+      {PLEK_VOLGORDE.map((id) => {
+        const p = PLEKKEN[id];
+        const av = demo.avondVoor(id);
+        const open = av ? isOpen(av, nu) : false;
+        const inhoud = (
+          <>
+            <span className="reep-naam">{p.moment}</span>
+            <span className="reep-wanneer">
+              {!av ? 'Binnenkort' : open ? `${p.is} nu open, tot ${tijdTekst(av.eind)}` : `${p.weerOpen} ${opTekst(av.begin)}`}
+            </span>
+            {av && (
+              <span className="reep-klein">
+                {aantalAangemeld(staat.wereld, av.id)} van {totaalPlaatsen(av)} op de gastenlijst
+              </span>
+            )}
+          </>
+        );
+        return kanKiezen && av ? (
+          <button key={id} className={`reep reep-${id}`} style={{ backgroundImage: `url(/plekken/zaal-${id}.jpg)` }} onClick={() => demo.zetInstelling({ gekozenPlek: id })}>
+            {inhoud}
+          </button>
+        ) : (
+          <div key={id} className={`reep reep-${id}`} style={{ backgroundImage: `url(/plekken/zaal-${id}.jpg)` }}>
+            {inhoud}
+          </div>
+        );
+      })}
+    </aside>
+  );
+}
 
 function Hoofdje({ geslacht }: { geslacht: Matchgeslacht | undefined }) {
   // Vrouw: hoofd met lang haar tot op de schouders. Man: kort haar.
@@ -51,14 +93,14 @@ export function Zaal({ demo, staat }: { demo: Demo; staat: DemoStaat }) {
   const nu = useNu(demo);
   const w = staat.wereld;
   const mijnAvondId = w.aanwezig[JIJ]?.avond;
-  const avond: Avond | undefined = (mijnAvondId ? w.avonden[mijnAvondId] : undefined) ?? demo.avondVoor(staat.gekozenPlek ?? 'kroeg');
+  const avond: Avond | undefined = (mijnAvondId ? w.avonden[mijnAvondId] : undefined) ?? (staat.gekozenPlek ? demo.avondVoor(staat.gekozenPlek) : undefined);
   const binnen = avond ? Object.values(w.aanwezig).filter((a) => a.avond === avond.id) : [];
   const volgorde = useVolgorde(
     avond?.id ?? '',
     binnen.map((a) => a.gebruiker),
     new Map(binnen.map((a) => [a.gebruiker, a.wachtSinds])),
   );
-  if (!avond) return <aside className="zaal" aria-hidden="true" />;
+  if (!avond) return <Overzicht demo={demo} staat={staat} />;
 
   const p = PLEKKEN[avond.plek];
   const open = isOpen(avond, nu);
@@ -97,7 +139,7 @@ export function Zaal({ demo, staat }: { demo: Demo; staat: DemoStaat }) {
       {!open && (
         <div className="zaal-dicht">
           <p>
-            {p.gaatOpen} open om {tijdTekst(avond.begin)}
+            {p.gaatOpen} weer open op {opTekst(avond.begin)}
           </p>
         </div>
       )}
