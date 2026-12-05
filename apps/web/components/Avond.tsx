@@ -71,7 +71,7 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
         </p>
         {!open && (
           <p className="tekst" style={{ color: 'var(--creme)' }}>
-            De deur gaat open {overTekst(avond.begin - nu)}.
+            {p.gaatOpen} open {overTekst(avond.begin - nu)}.
           </p>
         )}
       </div>

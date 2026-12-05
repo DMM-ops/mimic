@@ -10,6 +10,8 @@ export interface PlekInfo {
   icoonNaam: string; // voor schermlezers: pinda's, bonen, bandjes
   moPlekje: string; // waar Mo staat
   samen: string; // 'samen in de kroeg'
+  /** Wat er opengaat: 'De kroeg gaat', 'De festivalhekken gaan'. */
+  gaatOpen: string;
 }
 
 export const PLEKKEN: Record<Plek, PlekInfo> = {
@@ -23,6 +25,7 @@ export const PLEKKEN: Record<Plek, PlekInfo> = {
     icoonNaam: 'bonen',
     moPlekje: 'bij de koffiemachine',
     samen: 'aan de koffie',
+    gaatOpen: 'De koffietent gaat',
   },
   kroeg: {
     id: 'kroeg',
@@ -34,6 +37,7 @@ export const PLEKKEN: Record<Plek, PlekInfo> = {
     icoonNaam: "pinda's",
     moPlekje: 'aan de bar',
     samen: 'in de kroeg',
+    gaatOpen: 'De kroeg gaat',
   },
   festival: {
     id: 'festival',
@@ -45,6 +49,7 @@ export const PLEKKEN: Record<Plek, PlekInfo> = {
     icoonNaam: 'bandjes',
     moPlekje: 'bij de foodtruck',
     samen: 'op het festival',
+    gaatOpen: 'De festivalhekken gaan',
   },
 };
 
