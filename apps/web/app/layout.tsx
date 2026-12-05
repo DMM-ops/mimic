@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'mimic: online ontmoeten, zoals in het echte leven',
-  description: 'Demo van Mimic: één kennismaking tegelijk, alleen bij twee keer ja. Met Mo de spotlijster als wingman.',
+  description: 'Demo van Mimic: één kennismaking tegelijk, alleen bij twee keer ja. Met host Mo de spotlijster en Kong de bouncer.',
   robots: { index: false, follow: false },
 };
 

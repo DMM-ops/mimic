@@ -48,12 +48,15 @@ export function Beginscherm({ demo }: Props) {
 /* ---------------- 1. Zo werkt Mimic (wegklikbaar) ---------------- */
 
 const UITLEG = [
-  'Kies een plek: koffietent, kroeg of festival.',
-  'Wij stellen je één voor één voor aan je likes.',
-  'Bij interesse begint jullie ontmoeting.',
-  'Je praat alleen met je match.',
+  'Kies een plek: koffietent, kroeg of festival. Elke plek opent op een vast moment.',
+  'Zet je op de gastenlijst en like vooraf alvast wie je leuk lijkt.',
+  'Voor de opening check je in bij Kong de bouncer.',
+  'Binnen? Host Mo heet je van harte welkom!',
+  'Je krijgt de gasten één voor één te zien.',
+  'Je spreekt de mensen die jou willen spreken. Eén persoon tegelijk.',
   'Leuk gesprek? Tijd voor een vervolgstap.',
-  'Stroperig gesprek? Schakel de hulp in van Mo!',
+  'Klikt het niet? Rond af en wacht op je volgende gespreksgenoot.',
+  'Stroperig gesprek? Roep Mo erbij!',
 ];
 
 export function ZoWerktMimic({ demo }: Props) {

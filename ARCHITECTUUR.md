@@ -9,9 +9,9 @@
 | Product | Mimic: datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst |
 | Pay-off | **Online ontmoeten - zoals in het echte leven** |
 | Eigenaar | Gerjon (Triore) |
-| Documentversie | `arch-5dec-E` |
+| Documentversie | `arch-5dec-F` |
 | Motorversie | `motor-5dec-C` (zie `MOTOR_VERSIE`) |
-| Webversie | `web-5dec-D` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
+| Webversie | `web-5dec-E` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
 | Status | Stap 1 (motor) en stap 2 (webprototype met avondconcept, Kong en herinneringen) klaar. Volgende: stap 3, Supabase |
 
 ---
@@ -30,7 +30,7 @@ Op gewone datingapps praat je met honderd mensen tegelijk, swipe je door stapels
 ## 2. Merk
 
 - **Naam:** Mimic. Woordmerk in kleine letters: **mimic**. Gekozen na het afvallen van Goose (al een dating-app), Wing (vol in de dating-categorie), Genie (Disney), Watson (IBM) en Mock (betekent nep of bespotten).
-- **Personage:** **Mo, de spotlijster (mockingbird)**. De wingman van Mimic. Spotlijsters horen bij de vogelfamilie *Mimidae* en doen andere geluiden na: Mo komt uit de familie van de naam. Mo is **onzijdig**, wingman en wingvrouw tegelijk. In teksten altijd "Mo", nooit "hij" of "zij".
+- **Personage:** **Mo, de spotlijster (mockingbird)**. **De host van Mimic.** Spotlijsters horen bij de vogelfamilie *Mimidae* en doen andere geluiden na: Mo komt uit de familie van de naam. Mo is **onzijdig**; daarom "host" en niet "gastheer" of "gastvrouw". In teksten altijd "Mo", nooit "hij" of "zij".
 - **Mo per plek:**
 
   | Plek | Outfit | Rekwisiet | Drukte-icoon |
@@ -40,7 +40,7 @@ Op gewone datingapps praat je met honderd mensen tegelijk, swipe je door stapels
   | Festival | oranje gilet, zonnebril op het hoofd | festivalbandje | festivalbandje |
 
   Steeds met een klein Mimic-badge op het gilet zodra het beeldmerk vastligt. Mo kijkt open en vriendelijk, nooit nors of spottend.
-- **Tweede personage: Kong, de gorilla.** De vriendelijke uitsmijter bij de deur. Eén herkenbare Kong met een discreet oortje en een V-embleem. Draagt een **portiersgilet** in de Kroeg, een **barista-schort** bij Koffie en een **crewvest** op Festival. Kong doet alles rond de deur: toelating (deurbeleid), gastenlijst, wachtlijst, herinneringen, opengaan en sluitingstijd. Mo doet alles binnen. Wie wat zegt staat in `UITLEG_SPREKER` (`mo.ts`).
+- **Tweede personage: Kong, de gorilla.** **De bouncer van Mimic,** vriendelijk maar duidelijk, bij de deur. Eén herkenbare Kong met een discreet oortje en een V-embleem. Draagt een **portiersgilet** in de Kroeg, een **barista-schort** bij Koffie en een **crewvest** op Festival. Kong doet alles rond de deur: toelating (deurbeleid), gastenlijst, wachtlijst, herinneringen, opengaan en sluitingstijd. Mo, de host, doet alles binnen. Wie wat zegt staat in `UITLEG_SPREKER` (`mo.ts`).
 - **Beeld van Mo:** vlakke versie voor het app-icoon en kleine formaten; geïllustreerde versie voor grote momenten. De huidige beelden zijn AI-referenties. Vóór de lancering laat een illustrator Mo opnieuw tekenen als vaste set (aanschuiven, uitleggen, zwaaien, wachten), zodat het merk echt van Mimic is.
 - **Beeldmerk/app-icoon:** nog open (zie §15). Vierkant, 1024×1024, zonder transparantie; iOS rondt de hoeken zelf af. Kandidaten: Mo als icoon, of twee gespiegelde vleugels die een m vormen. Geen tafel (te statisch).
 - **Stijl:** warm en rustig. Diepe espressotinten (`#140C09`, `#22150F`), crème tekst (`#F3E6D3`), gebrand oranje voor primaire acties (`#C4581F`). Serif voor titels (Fraunces), goed leesbare sans-serif voor chat (Inter). Per plek realistische fotografie, gedempt tijdens de chat zodat tekst leesbaar blijft. Grote tikvlakken (≥ 44 px), contrast ≥ 4,5:1, toetsenbordbediening en labels voor schermlezers.
@@ -70,7 +70,7 @@ Alle getallen staan in `packages/motor/src/constanten.ts`.
 | Toelating (Kong) | eerst **goedgekeurd** voordat je je aanmeldt of binnenloopt | Echtheid, volledigheid en huisregels; nooit uiterlijk |
 | Karakter van de avond (pilot) | stad **Utrecht**, wonen binnen **20 km**, leeftijd **25–45** | De kroeg trekt een bepaald publiek, zoals in het echte leven |
 | Herinneringen | **de dag ervoor** en **een kwartier ervoor**, plus *De deur is open* | Mensen moeten er op het moment zijn |
-| Bevestigen | vanaf de dag ervoor: *Ik kom* of *Toch niet* (= plek naar de wachtlijst) | Minder lege plekken |
+| Inchecken bij Kong | vanaf de dag ervoor: *Inchecken* of *Toch niet* (= plek naar de wachtlijst) | Minder lege plekken |
 | Niet gekomen | aangemeld, niet afgezegd, niet binnen geweest; vanaf **2 keer** achteraan op de wachtlijst | Stil, geen zichtbare score |
 | Laatste ronde | **30 minuten** voor sluitingstijd | Mo roept het; denk aan een vervolg |
 | Sluitingstijd | gesprekken sluiten neutraal, iedereen naar buiten; vervolg kiezen kan nog 24 uur | Een avond heeft een einde |
@@ -90,10 +90,19 @@ Verder:
 ## 4. De hoofdflow
 
 0. **Beginscherm.** Mo, woordmerk **mimic**, pay-off en de drie sferen (Koffie, Kroeg, Festival). Knop: *Ga naar binnen*.
-1. **Zo werkt Mimic** (wegklikbaar blad, later terug te halen). "Mimic maakt van online daten een live ontmoeting." Kies een plek: koffietent, kroeg of festival. / Wij stellen je één voor één voor aan je likes. / Bij interesse begint jullie ontmoeting. / Je praat alleen met je match. / Leuk gesprek? Tijd voor een vervolgstap. / Stroperig gesprek? Schakel de hulp in van Mo!
+1. **Zo werkt Mimic** (wegklikbaar blad, later terug te halen). "Mimic maakt van online daten een live ontmoeting."
+   1. Kies een plek: koffietent, kroeg of festival. Elke plek opent op een vast moment.
+   2. Zet je op de gastenlijst en like vooraf alvast wie je leuk lijkt.
+   3. Voor de opening check je in bij Kong de bouncer.
+   4. Binnen? Host Mo heet je van harte welkom!
+   5. Je krijgt de gasten één voor één te zien.
+   6. Je spreekt de mensen die jou willen spreken. Eén persoon tegelijk.
+   7. Leuk gesprek? Tijd voor een vervolgstap.
+   8. Klikt het niet? Rond af en wacht op je volgende gespreksgenoot.
+   9. Stroperig gesprek? Roep Mo erbij!
 2. **Plek kiezen.** "Waar heb je zin in?" Koffie, Kroeg of Festival, elk met de eerstvolgende openingstijd en het aantal aanmeldingen. In de pilot is alleen de Kroeg open; Koffie en Festival staan op "binnenkort".
-2a. **Kong bij de deur** (eenmalig). Kong stelt zich voor en toont de huisregels (echt jij, respect, één gesprek tegelijk, op tijd afzeggen). *Akkoord, laat Kong kijken* → in beoordeling → toegelaten. Afgewezen kan alleen met een uitlegbare reden.
-3. **De avond.** Datum en tijd, hoeveel plekken bezet zijn, en hoe lang tot de deur opengaat. *Meld je aan* (of je komt op de wachtlijst). Daarna de **gastenlijst**: wie komt er en past bij je, met per persoon een hartje om privé te liken (max. 7). Met *Zet in agenda* (agenda-bestand met herinnering een kwartier van tevoren). Vanaf de dag ervoor: *Kom je morgen?* met *Ik kom!* / *Toch niet*. Zodra de deur open is: *Ga naar binnen*.
+2a. **Kong checkt je profiel** (eenmalig, bij je eerste *Zet je op de gastenlijst*). Kong stelt zich voor en toont de huisregels (echt jij, respect, één gesprek tegelijk, op tijd afzeggen). *Akkoord, laat Kong kijken* → in beoordeling → toegelaten → je staat op de gastenlijst. Afgewezen kan alleen met een uitlegbare reden. Bewust vóór de gastenlijst: zo zien nepprofielen niet wie er komt.
+3. **De avond.** Datum en tijd, hoeveel plekken bezet zijn, en hoe lang tot de deur opengaat. *Meld je aan* (of je komt op de wachtlijst). Daarna de **gastenlijst**: wie komt er en past bij je, met per persoon een hartje om privé te liken (max. 7). Met *Zet in agenda* (agenda-bestand met herinnering een kwartier van tevoren). Vanaf de dag ervoor: **inchecken bij Kong** (*Check in voor morgen* met *Inchecken* / *Toch niet*). Zodra de deur open is: *Ga naar binnen*.
 3a. **Binnen.** Mo legt uit wat er gebeurt; de eerste minuut druppelt iedereen binnen. Is er niemand die past, dan zegt Mo dat eerlijk. Pauzeren en vertrekken kan altijd.
 4. **Voorstel.** Eén persoon: voornaam, leeftijd, één recente foto, één gesprekshaakje. Privé ja of nee. Alleen bij twee keer ja opent de kennismaking.
 5. **Kennismaking.** Live tekst in de sfeer van de plek. Geen woordlimiet, duurt zolang beiden willen. Mo roepen, gespreksscore geven, blokkeren en melden zijn altijd bereikbaar.
@@ -128,7 +137,7 @@ Na een gesprek staat iedereen op pauze en kiest zelf *Terug naar binnen*. Zo wor
 **Vervolgkeuze:** `open` → `gestart` | `geen` | `wacht_op_ruimte` (bij 3 vervolgcontacten) | `verlopen` | `niet_mogelijk` (na blokkade).
 **Vervolg:** `actief` → `afgerond`.
 
-## 6. Mo, de wingman
+## 6. Mo, de host
 
 Mo heeft twee taken.
 
@@ -297,7 +306,7 @@ mimic/
 - **Wat het is:** de complete hoofdflow uit §4 als mobiele webapp. De motor draait in de browser; er is geen server, geen account en geen sleutel nodig.
 - **Jij bent Sanne.** De andere mensen zijn fictief en reageren vanzelf. De eerstvolgende woensdagavond in de Kroeg is gepland en een tiental gasten heeft zich al aangemeld. Daan, Thomas en Ruben liken jou zodra jij je aanmeldt (dat zie je niet). Like je Daan, dan is hij je eerste voorstel.
 - **Kong:** kies Kroeg, lees de huisregels en tik *Akkoord, laat Kong kijken*. De demo-redactie keurt je na een paar seconden goed. Om afwijzen te testen: zet in het demopaneel *Kong wijst mijn volgende aanvraag af* aan.
-- **Herinneringen in de demo:** *Naar dag ervoor* en *Naar kwartier ervoor* in het demopaneel. Je krijgt de melding en de vraag *Kom je morgen?*.
+- **Herinneringen in de demo:** *Naar dag ervoor* en *Naar kwartier ervoor* in het demopaneel. Je krijgt de melding en de vraag *Check in voor morgen*.
 - **Openingstijd in de demo:** op het avondscherm staat *Demo: zet de klok op 20:00*. Dan gaat de deur open en druppelen de gasten binnen. Na de eerste minuut stelt Mo iedereen voor.
 - **Demopaneel** (blauwe tab rechts): speel de ander (ja/nee, bericht, Mo roepen, afronden, blokkeren, verbinding weg), zet de klok op openingstijd, laatste ronde of sluitingstijd, zet de tijd vooruit (+1 min, +2 min, +15 min, +1 dag), laat mensen binnenkomen of gaan, zet automatisch reageren uit, en lees het logboek. Met "Demo opnieuw" begin je schoon.
 - **Opslag:** alleen in deze browsertab (sessionStorage). Vernieuwen houdt je stand vast; een nieuwe tab begint opnieuw.
@@ -359,7 +368,7 @@ mimic/
 | 5 dec 2026 | Plek is alleen sfeer; één gezamenlijke groep |
 | 5 dec 2026 | Vervolgcontact binnen Mimic, max. 3; eerst één afronden voor een vierde |
 | 5 dec 2026 | Privé matchingveld + optioneel zichtbaar genderlabel |
-| 5 dec 2026 | Naam blijft Mimic; wingman is Mo de spotlijster, onzijdig, outfit per plek |
+| 5 dec 2026 | Naam blijft Mimic; Mo de spotlijster (eerst "wingman", later "host"), onzijdig, outfit per plek |
 | 5 dec 2026 | Mo legt keuzes uit in een praatwolkje |
 | 5 dec 2026 | Drukte-meter met iconen per plek; "weer vrij" alleen bij wederzijds bewaard of vervolgcontact |
 | 5 dec 2026 | Privé gespreksscore 1–5; onder de 3 vliegt Mo in; nooit zichtbaar of gebruikt voor matching |
@@ -369,8 +378,9 @@ mimic/
 | 5 dec 2026 | Beginscherm met de drie sferen; nieuw *Zo werkt Mimic* als wegklikbaar blad (`web-5dec-B`) |
 | 5 dec 2026 | **Avondconcept** vervangt "één groep, altijd open": plekken met vaste openingstijden, vooraf aanmelden en privé liken (max. 7), wachtlijst, binnenlopen als er plek is |
 | 5 dec 2026 | Pilot: Kroeg woensdag 20:00–22:30, heteroseksueel, 20 vrouwen + 20 mannen |
-| 5 dec 2026 | Herinneringen (dag ervoor, kwartier ervoor, deur open), *Zet in agenda*, bevestigen *Ik kom / Toch niet*, niet-gekomen achteraan op de wachtlijst |
-| 5 dec 2026 | **Kong de gorilla** als uitsmijter: deurbeleid op echtheid, gedrag en huisregels, nooit op uiterlijk; Mo binnen, Kong bij de deur |
+| 5 dec 2026 | Herinneringen (dag ervoor, kwartier ervoor, deur open), *Zet in agenda*, inchecken *Inchecken / Toch niet*, niet-gekomen achteraan op de wachtlijst |
+| 5 dec 2026 | Rollen: **Mo de host** (binnen), **Kong de bouncer** (deur). Nieuwe tekst *Zo werkt Mimic* (9 stappen); Kongs profielcheck bij de eerste aanmelding; "Ik kom" heet "Inchecken" (`web-5dec-E`) |
+| 5 dec 2026 | **Kong de gorilla** als bouncer: deurbeleid op echtheid, gedrag en huisregels, nooit op uiterlijk; Mo binnen, Kong bij de deur |
 | 5 dec 2026 | Avond per stad (wonen binnen 20 km), meerdere steden kunnen tegelijk open; pilot Utrecht, 25–45 |
 | 5 dec 2026 | Momenten: Kroeg woensdagavond (pilot), Koffie vrijdag 10:00–11:30 en Festival zaterdag 15:00–17:30 (later); eerst alleen de kroeg (`motor-5dec-C`, `web-5dec-D`) |
 | 5 dec 2026 | Volgorde voorstellen: wederzijdse like → eenzijdige like → andere passende mensen; eerste minuut binnendruppelen; laatste ronde 30 min voor sluiting (`motor-5dec-B`, `web-5dec-C`) |

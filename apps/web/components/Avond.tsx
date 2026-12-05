@@ -2,6 +2,7 @@
 
 import {
   HERINNERING_DAG_MS,
+  isToegelaten,
   MAX_LIKES_PER_AVOND,
   aanmeldingVan,
   drukte,
@@ -78,8 +79,11 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
             spreker="kong"
             tekst={`Zet je op de lijst voor de ${p.naam.toLowerCase()}avond. Dan zie je wie er komt en kun je privé tot ${MAX_LIKES_PER_AVOND} mensen liken. Mo stelt die als eerste aan je voor.`}
           />
-          <button className="knop knop-primair knop-blok" onClick={() => demo.jij({ type: 'aanmelden', avond: avond.id })}>
-            Meld je aan
+          <button
+            className="knop knop-primair knop-blok"
+            onClick={() => (isToegelaten(w, JIJ) ? demo.jij({ type: 'aanmelden', avond: avond.id }) : demo.zetInstelling({ naarDeur: true }))}
+          >
+            Zet je op de gastenlijst
           </button>
         </>
       )}
@@ -89,7 +93,9 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             <img src="/kong/hoofd.png" alt="" style={{ width: 48, height: 'auto' }} />
             <strong style={{ fontFamily: 'var(--serif)', fontSize: 20, fontWeight: 500 }}>
-              {aanm.bevestigd ? 'Je komt. Kong houdt je plek vast.' : `Kom je ${new Date(avond.begin).toDateString() === new Date(nu).toDateString() ? 'vanavond' : 'morgen'}?`}
+              {aanm.bevestigd
+                ? 'Je bent ingecheckt. Kong houdt je plek vast.'
+                : `Check in voor ${new Date(avond.begin).toDateString() === new Date(nu).toDateString() ? 'vanavond' : 'morgen'}`}
             </strong>
           </div>
           {!aanm.bevestigd && (
@@ -98,11 +104,11 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
                 Toch niet
               </button>
               <button className="knop knop-primair" onClick={() => demo.jij({ type: 'bevestigen', avond: avond.id, komt: true })}>
-                Ik kom!
+                Inchecken
               </button>
             </div>
           )}
-          {!aanm.bevestigd && <p className="klein">Kun je niet? Zeg het nu, dan krijgt iemand op de wachtlijst je plek.</p>}
+          {!aanm.bevestigd && <p className="klein">Kun je toch niet? Zeg het nu, dan krijgt iemand op de wachtlijst je plek.</p>}
         </div>
       )}
 

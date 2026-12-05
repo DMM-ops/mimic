@@ -13,7 +13,7 @@ const HUISREGELS = [
 ] as const;
 
 /**
- * Kong de gorilla, de uitsmijter van Mimic. Checkt echtheid, volledigheid en de huisregels.
+ * Kong de gorilla, de bouncer van Mimic. Checkt echtheid, volledigheid en de huisregels.
  * Nooit uiterlijk. Afwijzen gebeurt altijd met een uitlegbare reden.
  */
 export function Deur({ demo, staat, plek, onTerug }: { demo: Demo; staat: DemoStaat; plek: Plek; onTerug: () => void }) {
@@ -25,7 +25,7 @@ export function Deur({ demo, staat, plek, onTerug }: { demo: Demo; staat: DemoSt
   return (
     <main className={`scherm sfeer-${plek}`}>
       <div className="kop">
-        <button className="ikoonknop" onClick={onTerug} aria-label="Terug naar plek kiezen">
+        <button className="ikoonknop" onClick={onTerug} aria-label="Terug naar de avond">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
           </svg>
@@ -34,14 +34,14 @@ export function Deur({ demo, staat, plek, onTerug }: { demo: Demo; staat: DemoSt
       </div>
 
       <div className="hero-mo">
-        <img src={p.kong} alt="Kong de gorilla, de uitsmijter van Mimic" style={{ height: 210 }} />
+        <img src={p.kong} alt="Kong de gorilla, de bouncer van Mimic" style={{ height: 210 }} />
       </div>
 
       {!toelating && (
         <>
           <MoWolk
             spreker="kong"
-            tekst={`Hoi, ik ben Kong. Voordat je de ${p.naam.toLowerCase()} in gaat, kijk ik even naar je profiel. Ik let op echtheid en gedrag. Niet op uiterlijk.`}
+            tekst={`Hoi, ik ben Kong, de bouncer. Voordat je op de gastenlijst komt, check ik één keer je profiel. Ik let op echtheid en gedrag. Niet op uiterlijk.`}
           />
           <section className="kaart" aria-labelledby="huisregels">
             <h2 id="huisregels" className="titel-klein">De huisregels</h2>

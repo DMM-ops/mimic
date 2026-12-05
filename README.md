@@ -2,7 +2,7 @@
 
 **Online ontmoeten - zoals in het echte leven.**
 
-Mimic is een datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst. Elke plek is open op vaste tijden; je meldt je aan, liket privé wie je leuk lijkt, en als de deur opengaat stelt Mo je één voor één voor. Eén kennismaking tegelijk, alleen bij twee keer ja, en weglopen kan altijd. Mo de spotlijster is de wingman.
+Mimic is een datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst. Elke plek is open op vaste tijden; je meldt je aan, liket privé wie je leuk lijkt, en als de deur opengaat stelt Mo je één voor één voor. Eén kennismaking tegelijk, alleen bij twee keer ja, en weglopen kan altijd. Host Mo de spotlijster heet je welkom en Kong de bouncer staat bij de deur.
 
 Lees eerst **[ARCHITECTUUR.md](./ARCHITECTUUR.md)**: daar staan de spelregels, het ontwerp en de planning.
 
@@ -22,7 +22,7 @@ npm run dev        # webprototype op http://localhost:3000
 | Onderdeel | Map | Status |
 |---|---|---|
 | Motor met alle spelregels, inclusief avonden | `packages/motor` | ✅ `motor-5dec-C` |
-| Webprototype met avond, gastenlijst en demopaneel | `apps/web` | ✅ `web-5dec-D` |
+| Webprototype met avond, gastenlijst en demopaneel | `apps/web` | ✅ `web-5dec-E` |
 | Backend (Supabase) | `supabase` | stap 3 |
 | iPhone-app (Expo) | `apps/ios` | stap 5 |
 

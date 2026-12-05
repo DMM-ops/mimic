@@ -1,7 +1,7 @@
 import type { MoUitleg, Profiel } from './types';
 
 /**
- * Wie zegt wat? Mo is de wingman binnen (gesprekken, uitleg). Kong de gorilla is de uitsmijter bij de deur:
+ * Wie zegt wat? Mo is de host binnen (welkom, voorstellen, gesprekken, uitleg). Kong de gorilla is de bouncer bij de deur:
  * toelating, gastenlijst, herinneringen, openen en sluiten. Kong heeft een discreet oortje en een V-embleem,
  * en draagt een portiersgilet in de Kroeg, een barista-schort bij Koffie en een crewvest op Festival.
  */
@@ -9,7 +9,7 @@ export type Spreker = 'mo' | 'kong';
 
 
 /**
- * Mo, de spotlijster: Mimic's wingman. Onzijdig, dus in teksten altijd 'Mo', nooit 'hij' of 'zij'.
+ * Mo, de spotlijster: de host van Mimic. Onzijdig, dus in teksten altijd 'Mo', nooit 'hij' of 'zij'.
  * Mo verstuurt nooit een bericht namens iemand en verzint geen overeenkomsten:
  * de haakjes komen letterlijk uit wat gebruikers zelf schreven.
  */
@@ -19,9 +19,9 @@ export const MO_UITLEG: Record<MoUitleg, string> = {
   toelating_aangevraagd: 'Even kijken. Ik check of je profiel echt en compleet is. Op uiterlijk let ik niet, op de huisregels wel.',
   toegelaten: 'Je staat goed. Welkom bij Mimic! Kies een avond en meld je aan.',
   niet_toegelaten: 'Zo kan ik je nog niet binnenlaten. Pas je profiel aan en vraag het opnieuw.',
-  herinnering_dag: 'Morgen gaat de deur open! Kom je? Laat het even weten, dan houd ik je plek vast.',
+  herinnering_dag: 'Morgen gaat de deur open! Check even bij me in, dan houd ik je plek vast.',
   herinnering_kwartier: 'Over een kwartier gaat de deur open. Ik sta klaar.',
-  bevestigd: 'Top, ik reken op je. Tot straks bij de deur!',
+  bevestigd: 'Je bent ingecheckt. Tot straks bij de deur!',
   aangemeld:
     'Je staat op de lijst! Kijk wie er nog meer komt en like privé wie je leuk lijkt. Mo stelt wederzijdse likes als eerste aan elkaar voor.',
   wachtlijst:

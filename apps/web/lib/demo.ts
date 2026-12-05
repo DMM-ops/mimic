@@ -27,7 +27,7 @@ import { DEMO_GASTEN } from './demo-gasten';
  * (klok, hartslag, fictieve gebruikers die reageren) en wat de interface moet onthouden.
  */
 
-export const WEB_VERSIE = 'web-5dec-D';
+export const WEB_VERSIE = 'web-5dec-E';
 export const JIJ: GebruikerId = 'jij';
 
 const HARTSLAG_MS = 20_000;
@@ -86,6 +86,8 @@ export interface DemoStaat {
   gestart: boolean;
   /** De plek waarvan je de agenda bekijkt. */
   gekozenPlek?: Plek;
+  /** Je tikte op "Zet je op de gastenlijst" maar Kong moet je profiel nog checken. */
+  naarDeur?: boolean;
   /** 'Zo werkt Mimic' weggeklikt. */
   regelsGezien: boolean;
   moMeldingen: MoMelding[];
@@ -320,6 +322,15 @@ export class Demo {
             }
           });
         }
+        if (g.type === 'toelating' && g.status === 'goedgekeurd' && s.naarDeur && s.gekozenPlek) {
+          // Kong keurde je goed: je komt meteen op de gastenlijst waarvoor je kwam.
+          const plek = s.gekozenPlek;
+          this.later(1200, () => {
+            const av = this.avondVoor(plek);
+            this.zet({ naarDeur: false });
+            if (av) this.jij({ type: 'aanmelden', avond: av.id });
+          });
+        }
         if (g.type === 'avond_open') {
           toasts = [...toasts, { id: ++teller, tekst: 'De kroeg is open! Kom binnen.' }];
         }
@@ -328,7 +339,7 @@ export class Demo {
           const tijd = av ? new Date(av.begin).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : '';
           toasts = [
             ...toasts,
-            { id: ++teller, tekst: g.soort === 'dag_ervoor' ? `Mimic: morgen om ${tijd} gaat de kroeg open. Kom je?` : `Mimic: over een kwartier gaat de deur open.` },
+            { id: ++teller, tekst: g.soort === 'dag_ervoor' ? `Mimic: morgen om ${tijd} gaat de kroeg open. Check je even in bij Kong?` : `Mimic: over een kwartier gaat de deur open.` },
           ];
         }
         if (g.type === 'vervolg_beeindigd') {
@@ -512,7 +523,7 @@ export class Demo {
     this.verwerk(alle);
   }
 
-  zetInstelling(w: Partial<Pick<DemoStaat, 'auto' | 'anderZegtJa' | 'anderWilVervolg' | 'regelsGezien' | 'gestart' | 'gekozenPlek' | 'kongWijstAf'>>) {
+  zetInstelling(w: Partial<Pick<DemoStaat, 'auto' | 'anderZegtJa' | 'anderWilVervolg' | 'regelsGezien' | 'gestart' | 'gekozenPlek' | 'kongWijstAf' | 'naarDeur'>>) {
     this.zet(w);
   }
 
