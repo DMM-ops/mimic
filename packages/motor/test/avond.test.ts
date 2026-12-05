@@ -16,7 +16,7 @@ import {
   type Profiel,
   type Wereld,
 } from '../src';
-import { profiel } from './hulp';
+import { laatIedereenToe, profiel } from './hulp';
 
 const UUR = 3_600_000;
 const BEGIN = 10 * UUR;
@@ -31,7 +31,9 @@ class Avondspel {
   constructor(plaatsen = 20, extra: Profiel[] = []) {
     this.w = leegWereld([...DEMO_PROFIELEN, ...extra]);
     const groepen = PILOT_AVOND.groepen.map((g) => ({ ...g, plaatsen }));
-    this.doe({ type: 'plan_avond', avond: { id: 'wo', plek: 'kroeg', begin: BEGIN, eind: EIND, groepen } });
+    const { weekdag, beginUur, beginMinuut, duurMinuten, ...karakter } = PILOT_AVOND;
+    this.doe({ type: 'plan_avond', avond: { ...karakter, id: 'wo', begin: BEGIN, eind: EIND, groepen } });
+    this.w = laatIedereenToe(this.w);
   }
 
   doe(a: Actie): Gebeurtenis[] {

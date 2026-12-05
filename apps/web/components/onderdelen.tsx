@@ -1,6 +1,6 @@
 'use client';
 
-import { MO_UITLEG, type MoUitleg, type Plek, type Profiel } from '@mimic/motor';
+import { MO_UITLEG, UITLEG_SPREKER, type MoUitleg, type Plek, type Profiel, type Spreker } from '@mimic/motor';
 import { PLEKKEN } from '@/lib/plekken';
 
 export function Woordmerk({ klein = false }: { klein?: boolean }) {
@@ -50,12 +50,14 @@ export function Iconen({ plek, waarde, groot = false, label }: { plek: Plek; waa
   );
 }
 
-export function MoWolk({ sleutel, tekst, onSluit }: { sleutel?: MoUitleg; tekst?: string; onSluit?: () => void }) {
+/** Praatwolkje van Mo (binnen) of Kong (de deur). */
+export function MoWolk({ sleutel, tekst, onSluit, spreker }: { sleutel?: MoUitleg; tekst?: string; onSluit?: () => void; spreker?: Spreker }) {
+  const wie = spreker ?? (sleutel ? UITLEG_SPREKER[sleutel] : 'mo');
   return (
     <div className="mo-wolk" role="status">
-      <img src="/mo/hoofd.png" alt="" />
+      <img src={wie === 'kong' ? '/kong/hoofd.png' : '/mo/hoofd.png'} alt="" />
       <div style={{ flex: 1 }}>
-        <span className="naam">Mo</span>
+        <span className="naam">{wie === 'kong' ? 'Kong' : 'Mo'}</span>
         <p>{tekst ?? (sleutel ? MO_UITLEG[sleutel] : '')}</p>
         {onSluit && (
           <button className="knop-tekst" onClick={onSluit}>

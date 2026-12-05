@@ -1,10 +1,10 @@
-import { PILOT_AVOND, type Avond, type Tijd } from '@mimic/motor';
+import { PILOT_AVOND, type Avond, type NieuweAvond, type Tijd } from '@mimic/motor';
 
 /**
  * Agenda van de demo: de eerstvolgende pilotavonden in de Kroeg (woensdag 20:00–22:30),
  * in de tijdzone van de browser. De spelregels (plaatsen, groepen) komen uit de motor.
  */
-export function pilotAvonden(nu: Tijd, aantal = 2): Omit<Avond, 'openGemeld' | 'laatsteRondeGemeld' | 'gesloten'>[] {
+export function pilotAvonden(nu: Tijd, aantal = 2): NieuweAvond[] {
   const avonden = [];
   const d = new Date(nu);
   d.setHours(PILOT_AVOND.beginUur, PILOT_AVOND.beginMinuut, 0, 0);
@@ -12,12 +12,13 @@ export function pilotAvonden(nu: Tijd, aantal = 2): Omit<Avond, 'openGemeld' | '
     const begin = d.getTime();
     const eind = begin + PILOT_AVOND.duurMinuten * 60_000;
     if (d.getDay() === PILOT_AVOND.weekdag && eind > nu) {
+      const { weekdag, beginUur, beginMinuut, duurMinuten, groepen, ...karakter } = PILOT_AVOND;
       avonden.push({
+        ...karakter,
         id: `kroeg-${d.toISOString().slice(0, 10)}`,
-        plek: PILOT_AVOND.plek,
         begin,
         eind,
-        groepen: PILOT_AVOND.groepen.map((g) => ({ ...g })),
+        groepen: groepen.map((g) => ({ ...g })),
       });
     }
     d.setDate(d.getDate() + 1);
@@ -47,4 +48,38 @@ export function overTekst(ms: number): string {
   if (dagen > 0) return `over ${dagen} ${dagen === 1 ? 'dag' : 'dagen'}${uren ? ` en ${uren} uur` : ''}`;
   if (uren > 0) return `over ${uren} uur${minuten ? ` en ${minuten} min` : ''}`;
   return `over ${minuten} ${minuten === 1 ? 'minuut' : 'minuten'}`;
+}
+
+/** Agenda-bestand (.ics) voor "Zet in agenda". Werkt in Agenda (iPhone/Mac), Google en Outlook. */
+export function agendaBestand(avond: Avond, naam: string, url: string): string {
+  const stempel = (t: Tijd) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Mimic//Kroegavond//NL',
+    'BEGIN:VEVENT',
+    `UID:${avond.id}@mimic`,
+    `DTSTAMP:${stempel(Date.now())}`,
+    `DTSTART:${stempel(avond.begin)}`,
+    `DTEND:${stempel(avond.eind)}`,
+    `SUMMARY:Mimic: ${naam} ${avond.stad}`,
+    `DESCRIPTION:De deur gaat open om ${tijdTekst(avond.begin)}. Open Mimic en ga naar binnen: ${url}`,
+    `URL:${url}`,
+    'BEGIN:VALARM',
+    'TRIGGER:-PT15M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Over een kwartier gaat de deur open',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+}
+
+export function downloadAgenda(avond: Avond, naam: string): void {
+  const blob = new Blob([agendaBestand(avond, naam, window.location.origin)], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `mimic-${avond.id}.ics`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

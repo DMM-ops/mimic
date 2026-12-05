@@ -11,7 +11,7 @@ import {
   pastWederzijds,
   voerUit,
 } from '../src';
-import { OPEN_AVOND, Spel, profiel } from './hulp';
+import { OPEN_AVOND, Spel, laatIedereenToe, profiel } from './hulp';
 
 const p = (id: string) => DEMO_PROFIELEN.find((x) => x.id === id)!;
 
@@ -365,7 +365,7 @@ describe('drukte', () => {
 
 describe('motor', () => {
   it('verandert de oude wereld nooit', () => {
-    const w = voerUit(leegWereld(DEMO_PROFIELEN), { type: 'plan_avond', avond: OPEN_AVOND }, 0).wereld;
+    const w = laatIedereenToe(voerUit(leegWereld(DEMO_PROFIELEN), { type: 'plan_avond', avond: OPEN_AVOND }, 0).wereld);
     const kopie = JSON.parse(JSON.stringify(w));
     voerUit(w, { type: 'binnenkomen', door: 'jij', avond: OPEN_AVOND.id }, 0);
     expect(w).toEqual(kopie);
@@ -374,6 +374,7 @@ describe('motor', () => {
   it('houdt alle regels vast bij 20.000 willekeurige acties', () => {
     let w = leegWereld([...DEMO_PROFIELEN, ...['tim', 'joris'].map((id) => profiel(id))]);
     w = voerUit(w, { type: 'plan_avond', avond: { ...OPEN_AVOND, groepen: OPEN_AVOND.groepen.map((g) => ({ ...g, plaatsen: 5 })) } }, 0).wereld;
+    w = laatIedereenToe(w);
     const ids = Object.keys(w.profielen);
     let seed = 42; // mulberry32: reproduceerbaar willekeurig
     const rnd = (n: number) => {

@@ -1,10 +1,39 @@
-import { MAX_LIKES_PER_AVOND } from './constanten';
-import { isGeblokkeerd, pastWederzijds } from './matching';
-import type { Aanmelding, Avond, AvondGroep, GebruikerId, Plek, Profiel, Tijd, Wereld } from './types';
+import { MAX_LIKES_PER_AVOND, MINIMUM_LEEFTIJD } from './constanten';
+import { afstandKm, isGeblokkeerd, pastWederzijds } from './matching';
+import type { Aanmelding, Avond, AvondGroep, GebruikerId, PastNietReden, Plek, Profiel, Tijd, Wereld } from './types';
 
 /** In welke groep van de avond past dit profiel? */
 export function groepVoor(avond: Avond, p: Profiel): AvondGroep | undefined {
   return avond.groepen.find((g) => g.geslacht === p.matchgeslacht && (!g.zoekt || p.zoekt.includes(g.zoekt)));
+}
+
+/** Past dit profiel bij het karakter van de avond? Geeft de reden terug als het niet past. */
+export function pastNietBijAvond(avond: Avond, p: Profiel): PastNietReden | undefined {
+  if (!groepVoor(avond, p)) return 'doelgroep';
+  if (p.leeftijd < avond.leeftijdMin || p.leeftijd > avond.leeftijdMax) return 'leeftijd';
+  if (afstandKm(p.regio, avond.middelpunt) > avond.straalKm) return 'afstand';
+  return undefined;
+}
+
+/**
+ * Wat Kong controleert voordat iemand toelating kan aanvragen: echtheid en volledigheid, nooit uiterlijk.
+ * De redactie beoordeelt daarna (stap 3: echte foto met gezicht, selfie-verificatie).
+ */
+export function toelatingsTekorten(p: Profiel): ('foto' | 'haakje' | 'leeftijd')[] {
+  const tekort: ('foto' | 'haakje' | 'leeftijd')[] = [];
+  if (!p.fotoUrl) tekort.push('foto');
+  if (p.haakjes.filter((h) => h.trim()).length === 0) tekort.push('haakje');
+  if (p.leeftijd < MINIMUM_LEEFTIJD) tekort.push('leeftijd');
+  return tekort;
+}
+
+export function isToegelaten(w: Wereld, id: GebruikerId): boolean {
+  return w.toelating[id]?.status === 'goedgekeurd';
+}
+
+/** Hoe vaak was iemand aangemeld, zei niet af, en kwam niet? */
+export function nietGekomenAantal(w: Wereld, id: GebruikerId): number {
+  return w.aanmeldingen.filter((x) => x.gebruiker === id && x.nietGekomen).length;
 }
 
 export function isOpen(avond: Avond, nu: Tijd): boolean {

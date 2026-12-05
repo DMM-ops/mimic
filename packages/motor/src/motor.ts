@@ -1,6 +1,9 @@
 import {
   AFKOELING_MS,
   AFWEZIG_NA_MS,
+  HERINNERING_DAG_MS,
+  HERINNERING_KWARTIER_MS,
+  NIET_GEKOMEN_GRENS,
   KOPPELEN_NA_OPENING_MS,
   LAATSTE_RONDE_MS,
   MAX_LIKES_PER_AVOND,
@@ -12,11 +15,24 @@ import {
   UITNODIGING_GELDIG_MS,
   VERVOLG_KEUZE_TERMIJN_MS,
 } from './constanten';
-import { aanmeldingVan, bezettePlaatsen, gastenlijst, groepVoor, isOpen, likeRang, likesVan } from './agenda';
+import {
+  aanmeldingVan,
+  bezettePlaatsen,
+  gastenlijst,
+  groepVoor,
+  isOpen,
+  isToegelaten,
+  likeRang,
+  likesVan,
+  nietGekomenAantal,
+  pastNietBijAvond,
+  toelatingsTekorten,
+} from './agenda';
 import { isAfgekoeld, isGeblokkeerd, isWederzijdsBewaard, pastWederzijds, zijnVervolgcontact } from './matching';
 import { moHaakje } from './mo';
 import {
   MimicFout,
+  type Aanmelding,
   type Aanwezigheid,
   type Actie,
   type Avond,
@@ -42,6 +58,7 @@ export function leegWereld(profielen: Profiel[] = []): Wereld {
   return {
     profielen: Object.fromEntries(profielen.map((p) => [p.id, p])),
     avonden: {},
+    toelating: {},
     aanmeldingen: [],
     likes: [],
     aanwezig: {},
@@ -60,7 +77,7 @@ export function voerUit(vorige: Wereld, actie: Actie, nu: Tijd): Uitkomst {
   const w = kloon(vorige);
   const g: Gebeurtenis[] = [];
 
-  if (actie.type !== 'tik' && actie.type !== 'plan_avond') {
+  if (actie.type !== 'tik' && actie.type !== 'plan_avond' && actie.type !== 'beoordeel') {
     profiel(w, actie.door);
     const a = w.aanwezig[actie.door];
     if (a) a.laatstGezien = nu;
@@ -71,14 +88,57 @@ export function voerUit(vorige: Wereld, actie: Actie, nu: Tijd): Uitkomst {
       const a = actie.avond;
       if (w.avonden[a.id]) throw new MimicFout('niet_toegestaan', `Avond ${a.id} bestaat al`);
       if (a.eind <= a.begin) throw new MimicFout('niet_toegestaan', 'Eindtijd moet na begintijd liggen');
-      w.avonden[a.id] = { ...a, openGemeld: false, laatsteRondeGemeld: false, gesloten: false };
+      w.avonden[a.id] = { ...a, dagErvoorGemeld: false, kwartierErvoorGemeld: false, openGemeld: false, laatsteRondeGemeld: false, gesloten: false };
+      break;
+    }
+    case 'vraag_toelating': {
+      const tekort = toelatingsTekorten(profiel(w, actie.door));
+      if (tekort.length) throw new MimicFout('profiel_onvolledig', `Nog nodig: ${tekort.join(', ')}`);
+      if (isToegelaten(w, actie.door)) break;
+      w.toelating[actie.door] = { status: 'in_beoordeling', tijd: nu };
+      g.push({ type: 'toelating', voor: [actie.door], status: 'in_beoordeling' });
+      g.push({ type: 'mo_uitleg', voor: [actie.door], sleutel: 'toelating_aangevraagd' });
+      break;
+    }
+    case 'beoordeel': {
+      profiel(w, actie.gebruiker);
+      const status = actie.goedgekeurd ? 'goedgekeurd' : 'afgewezen';
+      w.toelating[actie.gebruiker] = { status, tijd: nu, ...(actie.reden ? { reden: actie.reden } : {}) };
+      g.push({ type: 'toelating', voor: [actie.gebruiker], status, ...(actie.reden ? { reden: actie.reden } : {}) });
+      g.push({ type: 'mo_uitleg', voor: [actie.gebruiker], sleutel: actie.goedgekeurd ? 'toegelaten' : 'niet_toegelaten' });
+      if (!actie.goedgekeurd) {
+        // Afgewezen: aanmeldingen voor komende avonden vervallen.
+        for (const x of w.aanmeldingen) {
+          const av = w.avonden[x.avond];
+          if (x.gebruiker === actie.gebruiker && x.status !== 'afgemeld' && av && !av.gesloten && w.aanwezig[actie.gebruiker]?.avond !== av.id) {
+            meldAf(w, av, x, profiel(w, actie.gebruiker), g);
+          }
+        }
+      }
+      break;
+    }
+    case 'bevestigen': {
+      const av = avond(w, actie.avond);
+      const aanm = aanmeldingVan(w, av.id, actie.door);
+      if (!aanm) throw new MimicFout('niet_aangemeld');
+      if (av.gesloten || av.eind <= nu) throw new MimicFout('gesloten');
+      if (nu < av.begin - HERINNERING_DAG_MS) throw new MimicFout('verkeerde_status', 'Bevestigen kan vanaf de dag ervoor');
+      if (actie.komt) {
+        aanm.bevestigd = true;
+        g.push({ type: 'mo_uitleg', voor: [actie.door], sleutel: 'bevestigd' });
+      } else {
+        if (w.aanwezig[actie.door]?.avond === av.id) throw new MimicFout('verkeerde_status', 'Eerst naar buiten');
+        meldAf(w, av, aanm, profiel(w, actie.door), g);
+      }
       break;
     }
     case 'aanmelden': {
       const av = avond(w, actie.avond);
       if (av.gesloten || av.eind <= nu) throw new MimicFout('gesloten');
-      const groep = groepVoor(av, profiel(w, actie.door));
-      if (!groep) throw new MimicFout('past_niet', 'Deze avond is voor een andere doelgroep');
+      if (!isToegelaten(w, actie.door)) throw new MimicFout('niet_toegelaten');
+      const reden = pastNietBijAvond(av, profiel(w, actie.door));
+      if (reden) throw new MimicFout('past_niet', reden);
+      const groep = groepVoor(av, profiel(w, actie.door))!;
       if (aanmeldingVan(w, av.id, actie.door)) throw new MimicFout('al_aangemeld');
       const vrij = bezettePlaatsen(w, av, groep) < groep.plaatsen;
       w.aanmeldingen.push({ avond: av.id, gebruiker: actie.door, tijd: nu, status: vrij ? 'aangemeld' : 'wachtlijst', binnengelopen: false });
@@ -90,10 +150,7 @@ export function voerUit(vorige: Wereld, actie: Actie, nu: Tijd): Uitkomst {
       const aanm = aanmeldingVan(w, av.id, actie.door);
       if (!aanm) throw new MimicFout('niet_aangemeld');
       if (w.aanwezig[actie.door]?.avond === av.id) throw new MimicFout('verkeerde_status', 'Eerst naar buiten');
-      const wasAangemeld = aanm.status === 'aangemeld';
-      aanm.status = 'afgemeld';
-      w.likes = w.likes.filter((l) => !(l.avond === av.id && l.door === actie.door));
-      if (wasAangemeld) schuifDoor(w, av, profiel(w, actie.door), g);
+      meldAf(w, av, aanm, profiel(w, actie.door), g);
       break;
     }
     case 'like': {
@@ -113,16 +170,22 @@ export function voerUit(vorige: Wereld, actie: Actie, nu: Tijd): Uitkomst {
       if (w.aanwezig[actie.door]) throw new MimicFout('al_binnen');
       const av = avond(w, actie.avond);
       if (!isOpen(av, nu)) throw new MimicFout('gesloten');
-      const groep = groepVoor(av, profiel(w, actie.door));
-      if (!groep) throw new MimicFout('past_niet', 'Deze avond is voor een andere doelgroep');
-      const aanm = aanmeldingVan(w, av.id, actie.door);
+      if (!isToegelaten(w, actie.door)) throw new MimicFout('niet_toegelaten');
+      const reden = pastNietBijAvond(av, profiel(w, actie.door));
+      if (reden) throw new MimicFout('past_niet', reden);
+      const groep = groepVoor(av, profiel(w, actie.door))!;
+      let aanm = aanmeldingVan(w, av.id, actie.door);
       if (aanm?.status !== 'aangemeld') {
         // Binnenlopen kan alleen als er nog plek is; wie zich vooraf aanmeldde, gaat voor.
         if (bezettePlaatsen(w, av, groep) >= groep.plaatsen) throw new MimicFout('vol');
         if (aanm) aanm.status = 'aangemeld';
-        else w.aanmeldingen.push({ avond: av.id, gebruiker: actie.door, tijd: nu, status: 'aangemeld', binnengelopen: true });
+        else {
+          aanm = { avond: av.id, gebruiker: actie.door, tijd: nu, status: 'aangemeld', binnengelopen: true };
+          w.aanmeldingen.push(aanm);
+        }
         g.push({ type: 'mo_uitleg', voor: [actie.door], sleutel: 'binnengelopen' });
       }
+      aanm.binnenGeweest = true;
       w.aanwezig[actie.door] = {
         gebruiker: actie.door,
         avond: av.id,
@@ -314,6 +377,23 @@ function verwerkTijd(w: Wereld, nu: Tijd, g: Gebeurtenis[]): void {
   for (const av of Object.values(w.avonden)) {
     if (av.gesloten) continue;
     const gasten = Object.values(w.aanwezig).filter((a) => a.avond === av.id);
+    const aangemeldNu = () => w.aanmeldingen.filter((x) => x.avond === av.id && x.status === 'aangemeld').map((x) => x.gebruiker);
+    if (!av.dagErvoorGemeld && av.begin - HERINNERING_DAG_MS <= nu && nu < av.begin) {
+      av.dagErvoorGemeld = true;
+      const ids = aangemeldNu();
+      if (ids.length) {
+        g.push({ type: 'herinnering', voor: ids, avond: av.id, soort: 'dag_ervoor' });
+        g.push({ type: 'mo_uitleg', voor: ids, sleutel: 'herinnering_dag' });
+      }
+    }
+    if (!av.kwartierErvoorGemeld && av.begin - HERINNERING_KWARTIER_MS <= nu && nu < av.begin) {
+      av.kwartierErvoorGemeld = true;
+      const ids = aangemeldNu();
+      if (ids.length) {
+        g.push({ type: 'herinnering', voor: ids, avond: av.id, soort: 'kwartier_ervoor' });
+        g.push({ type: 'mo_uitleg', voor: ids, sleutel: 'herinnering_kwartier' });
+      }
+    }
     if (!av.openGemeld && av.begin <= nu && nu < av.eind) {
       av.openGemeld = true;
       const aangemeld = w.aanmeldingen.filter((x) => x.avond === av.id && x.status === 'aangemeld').map((x) => x.gebruiker);
@@ -329,6 +409,9 @@ function verwerkTijd(w: Wereld, nu: Tijd, g: Gebeurtenis[]): void {
     if (nu >= av.eind) {
       // Sluitingstijd: gesprekken sluiten neutraal, iedereen gaat naar buiten. Vervolg kiezen kan nog.
       av.gesloten = true;
+      for (const x of w.aanmeldingen) {
+        if (x.avond === av.id && x.status === 'aangemeld' && !x.binnenGeweest) x.nietGekomen = true;
+      }
       for (const a of gasten) {
         const k = actieveKennismaking(w, a.gebruiker);
         if (k) sluitKennismaking(w, k, 'sluitingstijd', null, nu, g);
@@ -588,6 +671,14 @@ function avond(w: Wereld, id: string): Avond {
   return a;
 }
 
+/** Afmelden (ook "Toch niet" op de dag zelf): likes vervallen en de wachtlijst schuift door. */
+function meldAf(w: Wereld, av: Avond, aanm: Aanmelding, p: Profiel, g: Gebeurtenis[]): void {
+  const wasAangemeld = aanm.status === 'aangemeld';
+  aanm.status = 'afgemeld';
+  w.likes = w.likes.filter((l) => !(l.avond === av.id && l.door === aanm.gebruiker));
+  if (wasAangemeld) schuifDoor(w, av, p, g);
+}
+
 /** Er komt een plaats vrij: de eerste op de wachtlijst in dezelfde groep schuift door. */
 function schuifDoor(w: Wereld, av: Avond, vertrekker: Profiel, g: Gebeurtenis[]): void {
   const groep = groepVoor(av, vertrekker);
@@ -598,7 +689,12 @@ function schuifDoor(w: Wereld, av: Avond, vertrekker: Profiel, g: Gebeurtenis[])
       const p = w.profielen[x.gebruiker];
       return p !== undefined && groepVoor(av, p) === groep;
     })
-    .sort((x, y) => x.tijd - y.tijd)[0];
+    // Wie vaker niet kwam zonder af te zeggen, staat achteraan; verder wie zich het eerst aanmeldde.
+    .sort(
+      (x, y) =>
+        Number(nietGekomenAantal(w, x.gebruiker) >= NIET_GEKOMEN_GRENS) - Number(nietGekomenAantal(w, y.gebruiker) >= NIET_GEKOMEN_GRENS) ||
+        x.tijd - y.tijd,
+    )[0];
   if (!volgende) return;
   volgende.status = 'aangemeld';
   g.push({ type: 'mo_uitleg', voor: [volgende.gebruiker], sleutel: 'van_wachtlijst' });

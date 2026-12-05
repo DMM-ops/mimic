@@ -9,10 +9,10 @@
 | Product | Mimic: datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst |
 | Pay-off | **Online ontmoeten - zoals in het echte leven** |
 | Eigenaar | Gerjon (Triore) |
-| Documentversie | `arch-5dec-D` |
-| Motorversie | `motor-5dec-B` (zie `MOTOR_VERSIE`) |
-| Webversie | `web-5dec-C` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
-| Status | Stap 1 (motor) en stap 2 (webprototype, met avondconcept) klaar. Volgende: stap 3, Supabase |
+| Documentversie | `arch-5dec-E` |
+| Motorversie | `motor-5dec-C` (zie `MOTOR_VERSIE`) |
+| Webversie | `web-5dec-D` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
+| Status | Stap 1 (motor) en stap 2 (webprototype met avondconcept, Kong en herinneringen) klaar. Volgende: stap 3, Supabase |
 
 ---
 
@@ -22,7 +22,8 @@ Op gewone datingapps praat je met honderd mensen tegelijk, swipe je door stapels
 
 - **Doelgroep:** 25–45 jaar, 18+ verplicht.
 - **Het avondconcept:** elke plek is open op vaste tijden, zoals in het echte leven: de **kroeg** 's avonds, de **koffietent** overdag, het **festival** in het weekend. Je meldt je vooraf aan, ziet de gastenlijst en liket privé wie je leuk lijkt. Op het moment dat de deur opengaat, stelt Mo je één voor één voor, te beginnen met wie elkaar allebei geliked heeft.
-- **Pilot:** Utrecht, **Kroeg op woensdag 20:00–22:30**, voor heteroseksuelen: **20 vrouwen die een man zoeken en 20 mannen die een vrouw zoeken**. Koffie en Festival volgen zodra de kroeg loopt.
+- **Meer dan daten:** Mimic gaat over mensen ontmoeten. Misschien klikt het onverwacht met iemand die niet je eerste keuze was.
+- **Pilot:** Utrecht (wonen binnen 20 km), **Kroeg op woensdag 20:00–22:30**, 25–45 jaar, voor heteroseksuelen: **20 vrouwen die een man zoeken en 20 mannen die een vrouw zoeken**. Koffie en Festival volgen zodra de kroeg loopt.
 - **Einddoel:** zelfstandige iPhone-app in de App Store. Eerst een mobiel webprototype.
 - **Verdienmodel:** start gratis en zonder reclame. Later lokale sponsors of dateplekken, altijd buiten het gesprek. Chatinhoud en datingvoorkeuren worden nooit voor reclame gebruikt.
 
@@ -39,6 +40,7 @@ Op gewone datingapps praat je met honderd mensen tegelijk, swipe je door stapels
   | Festival | oranje gilet, zonnebril op het hoofd | festivalbandje | festivalbandje |
 
   Steeds met een klein Mimic-badge op het gilet zodra het beeldmerk vastligt. Mo kijkt open en vriendelijk, nooit nors of spottend.
+- **Tweede personage: Kong, de gorilla.** De vriendelijke uitsmijter bij de deur. Eén herkenbare Kong met een discreet oortje en een V-embleem. Draagt een **portiersgilet** in de Kroeg, een **barista-schort** bij Koffie en een **crewvest** op Festival. Kong doet alles rond de deur: toelating (deurbeleid), gastenlijst, wachtlijst, herinneringen, opengaan en sluitingstijd. Mo doet alles binnen. Wie wat zegt staat in `UITLEG_SPREKER` (`mo.ts`).
 - **Beeld van Mo:** vlakke versie voor het app-icoon en kleine formaten; geïllustreerde versie voor grote momenten. De huidige beelden zijn AI-referenties. Vóór de lancering laat een illustrator Mo opnieuw tekenen als vaste set (aanschuiven, uitleggen, zwaaien, wachten), zodat het merk echt van Mimic is.
 - **Beeldmerk/app-icoon:** nog open (zie §15). Vierkant, 1024×1024, zonder transparantie; iOS rondt de hoeken zelf af. Kandidaten: Mo als icoon, of twee gespiegelde vleugels die een m vormen. Geen tafel (te statisch).
 - **Stijl:** warm en rustig. Diepe espressotinten (`#140C09`, `#22150F`), crème tekst (`#F3E6D3`), gebrand oranje voor primaire acties (`#C4581F`). Serif voor titels (Fraunces), goed leesbare sans-serif voor chat (Inter). Per plek realistische fotografie, gedempt tijdens de chat zodat tekst leesbaar blijft. Grote tikvlakken (≥ 44 px), contrast ≥ 4,5:1, toetsenbordbediening en labels voor schermlezers.
@@ -65,6 +67,11 @@ Alle getallen staan in `packages/motor/src/constanten.ts`.
 | Likes per avond | **max. 7**, privé | Kiezen, geen swipen |
 | Volgorde van voorstellen | **wederzijdse like → eenzijdige like → andere passende mensen** | Likes eerst, maar iedereen krijgt gesprekken |
 | Binnendruppelen | eerste **1 minuut** na opening nog geen voorstellen | Iedereen die op tijd komt is binnen, en wederzijdse likes gaan echt voor |
+| Toelating (Kong) | eerst **goedgekeurd** voordat je je aanmeldt of binnenloopt | Echtheid, volledigheid en huisregels; nooit uiterlijk |
+| Karakter van de avond (pilot) | stad **Utrecht**, wonen binnen **20 km**, leeftijd **25–45** | De kroeg trekt een bepaald publiek, zoals in het echte leven |
+| Herinneringen | **de dag ervoor** en **een kwartier ervoor**, plus *De deur is open* | Mensen moeten er op het moment zijn |
+| Bevestigen | vanaf de dag ervoor: *Ik kom* of *Toch niet* (= plek naar de wachtlijst) | Minder lege plekken |
+| Niet gekomen | aangemeld, niet afgezegd, niet binnen geweest; vanaf **2 keer** achteraan op de wachtlijst | Stil, geen zichtbare score |
 | Laatste ronde | **30 minuten** voor sluitingstijd | Mo roept het; denk aan een vervolg |
 | Sluitingstijd | gesprekken sluiten neutraal, iedereen naar buiten; vervolg kiezen kan nog 24 uur | Een avond heeft een einde |
 | Drukte-iconen | 0–5, drempels 1 / 4 / 10 / 20 / 40 mensen binnen | Afstemmen tijdens de pilot |
@@ -85,7 +92,8 @@ Verder:
 0. **Beginscherm.** Mo, woordmerk **mimic**, pay-off en de drie sferen (Koffie, Kroeg, Festival). Knop: *Ga naar binnen*.
 1. **Zo werkt Mimic** (wegklikbaar blad, later terug te halen). "Mimic maakt van online daten een live ontmoeting." Kies een plek: koffietent, kroeg of festival. / Wij stellen je één voor één voor aan je likes. / Bij interesse begint jullie ontmoeting. / Je praat alleen met je match. / Leuk gesprek? Tijd voor een vervolgstap. / Stroperig gesprek? Schakel de hulp in van Mo!
 2. **Plek kiezen.** "Waar heb je zin in?" Koffie, Kroeg of Festival, elk met de eerstvolgende openingstijd en het aantal aanmeldingen. In de pilot is alleen de Kroeg open; Koffie en Festival staan op "binnenkort".
-3. **De avond.** Datum en tijd, hoeveel plekken bezet zijn, en hoe lang tot de deur opengaat. *Meld je aan* (of je komt op de wachtlijst). Daarna de **gastenlijst**: wie komt er en past bij je, met per persoon een hartje om privé te liken (max. 7). Zodra de deur open is: *Ga naar binnen*.
+2a. **Kong bij de deur** (eenmalig). Kong stelt zich voor en toont de huisregels (echt jij, respect, één gesprek tegelijk, op tijd afzeggen). *Akkoord, laat Kong kijken* → in beoordeling → toegelaten. Afgewezen kan alleen met een uitlegbare reden.
+3. **De avond.** Datum en tijd, hoeveel plekken bezet zijn, en hoe lang tot de deur opengaat. *Meld je aan* (of je komt op de wachtlijst). Daarna de **gastenlijst**: wie komt er en past bij je, met per persoon een hartje om privé te liken (max. 7). Met *Zet in agenda* (agenda-bestand met herinnering een kwartier van tevoren). Vanaf de dag ervoor: *Kom je morgen?* met *Ik kom!* / *Toch niet*. Zodra de deur open is: *Ga naar binnen*.
 3a. **Binnen.** Mo legt uit wat er gebeurt; de eerste minuut druppelt iedereen binnen. Is er niemand die past, dan zegt Mo dat eerlijk. Pauzeren en vertrekken kan altijd.
 4. **Voorstel.** Eén persoon: voornaam, leeftijd, één recente foto, één gesprekshaakje. Privé ja of nee. Alleen bij twee keer ja opent de kennismaking.
 5. **Kennismaking.** Live tekst in de sfeer van de plek. Geen woordlimiet, duurt zolang beiden willen. Mo roepen, gespreksscore geven, blokkeren en melden zijn altijd bereikbaar.
@@ -113,7 +121,8 @@ Verder:
 Na een gesprek staat iedereen op pauze en kiest zelf *Terug naar binnen*. Zo word je niet meteen aan de volgende voorgesteld terwijl je nog over vervolg nadenkt.
 
 **Aanmelding** voor een avond: `aangemeld` | `wachtlijst` → `aangemeld` (doorgeschoven) | `afgemeld`. Binnenlopen zonder aanmelding maakt een aanmelding met `binnengelopen`.
-**Avond:** gepland → open (`openGemeld`) → laatste ronde (`laatsteRondeGemeld`) → `gesloten`.
+**Toelating (Kong):** geen → `in_beoordeling` → `goedgekeurd` | `afgewezen` (met reden).
+**Avond:** gepland → dag ervoor (`dagErvoorGemeld`) → kwartier ervoor (`kwartierErvoorGemeld`) → open (`openGemeld`) → laatste ronde (`laatsteRondeGemeld`) → `gesloten`. Bij sluiten krijgen aanmeldingen die niet binnen zijn geweest `nietGekomen`.
 **Uitnodiging:** `open` → `geaccepteerd` | `afgewezen` | `verlopen` | `ingetrokken`.
 **Kennismaking:** `actief` → `afgerond` met reden `afgerond` | `afwezig` | `geblokkeerd` | `sluitingstijd`.
 **Vervolgkeuze:** `open` → `gestart` | `geen` | `wacht_op_ruimte` (bij 3 vervolgcontacten) | `verlopen` | `niet_mogelijk` (na blokkade).
@@ -158,6 +167,10 @@ Mo heeft twee taken.
 - Wie wil, deelt later zelf een nummer of gebruikersnaam buiten de app. Mimic geeft hooguit een tip (bijvoorbeeld een gebruikersnaam op Signal in plaats van je nummer) en bouwt geen koppeling met WhatsApp, Signal of Telegram.
 
 ## 10. Veiligheid, privacy en App Store
+
+- **Deurbeleid (Kong), en waarom niet op uiterlijk.** Mimic selecteert op **echtheid, volledigheid, gedrag en het karakter van de avond** (stad, leeftijd, later intentie of thema), nooit op uiterlijk of opleiding. Selecteren op uiterlijk is in Nederland niet direct verboden, maar loopt het risico van indirecte discriminatie (huidskleur, gewicht, beperking), is onder de AVG niet uitlegbaar, en geeft een elitair imago. Afwijzen gebeurt altijd met een uitlegbare reden ("geen herkenbare foto"). Wie wil, kan zelf voorkeuren instellen (zoals leeftijd); Mimic sluit niemand uit op wie hij of zij is. *Juridisch laten toetsen vóór de lancering.*
+- **Huisregels** (getoond door Kong): echt jij (recente foto met gezicht), respect (geen grofheid, geen geld vragen, geen screenshots delen), één gesprek tegelijk (weglopen mag, ghosten niet), op tijd afzeggen.
+- **Meldingen zijn onopvallend:** "Mimic: de deur gaat open om 20:00", nooit "dating" op een vergrendelscherm.
 
 - **Blokkeren en melden** zijn altijd direct bereikbaar, ook zonder afscheid. Melden = rapport vastleggen + blokkeren. Een blokkade sluit lopende gesprekken, vervolg en uitnodigingen, en die twee mensen komen elkaar nooit meer tegen.
 - **Gendervelden:** een verplicht maar **privé matchingveld** (wie ben ik, wie wil ik ontmoeten), nooit getoond. Daarnaast een optioneel zichtbaar label en voornaamwoorden. Het matchingveld onthult mogelijk seksuele geaardheid en is een **bijzonder persoonsgegeven (AVG art. 9)**: uitdrukkelijke toestemming, een DPIA vóór de pilot, minimale toegang.
@@ -221,8 +234,9 @@ Alleen geaggregeerd, nooit de inhoud van gesprekken:
 |---|---|---|
 | `profielen` | voornaam, leeftijd, foto-pad, optioneel label en voornaamwoorden, haakjes | gebruiker leest eigen profiel volledig; anderen alleen wat in een voorstel nodig is |
 | `profiel_prive` | matchinggeslacht, zoekt, leeftijdsgrenzen, regio, max. afstand | **alleen eigen rij leesbaar**; matching via SECURITY DEFINER-functie |
-| `avonden` + `avond_groepen` | plek, begin, eind, gesloten; groepen met geslacht, zoekt, plaatsen | alleen beheer schrijft; iedereen leest de agenda |
-| `aanmeldingen` | avond, gebruiker, status (aangemeld/wachtlijst/afgemeld), binnengelopen | **plaatsen per groep bewaakt in een transactie** (aanmelden, doorschuiven, binnenlopen) |
+| `avonden` + `avond_groepen` | plek, stad, middelpunt, straal, leeftijdsband, intentie, begin, eind, gesloten; groepen met geslacht, zoekt, plaatsen | alleen beheer schrijft; iedereen leest de agenda |
+| `aanmeldingen` | avond, gebruiker, status (aangemeld/wachtlijst/afgemeld), binnengelopen, bevestigd, binnen_geweest, niet_gekomen | **plaatsen per groep bewaakt in een transactie** (aanmelden, doorschuiven, binnenlopen) |
+| `toelating` | gebruiker, status (in_beoordeling/goedgekeurd/afgewezen), reden, beoordeeld_door | gebruiker leest alleen de eigen status; alleen de redactie schrijft |
 | `likes` | avond, door, wie | **alleen de eigen likes leesbaar**; max. 7 per avond (constraint/trigger); nooit zichtbaar voor wie geliked wordt |
 | `aanwezigheid` | avond, plek, status, wacht_sinds, laatst_gezien | één rij per gebruiker (PK); alleen met aanmelding `aangemeld` voor een open avond |
 | `uitnodigingen` + `uitnodiging_antwoorden` | paar, verloopt_op, status; antwoord per deelnemer | partial unique index: max. 1 `open` per gebruiker |
@@ -258,7 +272,7 @@ mimic/
 │       │   ├── types.ts           begrippen, acties, gebeurtenissen, fouten
 │       │   ├── motor.ts           voerUit(): de spelregels
 │       │   ├── matching.ts        wederzijds passen, blokkades, afkoeling
-│       │   ├── agenda.ts          avonden, aanmeldingen, gastenlijst, likes
+│       │   ├── agenda.ts          avonden, toelating, aanmeldingen, gastenlijst, likes
 │       │   ├── mo.ts              Mo-teksten en gescripte haakjes
 │       │   ├── drukte.ts          drukte-meter
 │       │   ├── invarianten.ts     regels die altijd waar moeten zijn
@@ -271,7 +285,9 @@ mimic/
 │   │   ├── components/            schermen, chat, demopaneel
 │   │   ├── lib/demo.ts            motor in de browser + fictieve gebruikers
 │   │   ├── lib/agenda.ts          pilotavonden plannen, datum- en tijdteksten
-│   │   └── public/mo/             Mo per plek, iconen (uit de aangeleverde Mo-beelden)
+│   │   ├── components/Deur.tsx    Kong bij de deur: huisregels en toelating
+│   │   ├── public/mo/             Mo per plek, iconen (uit de aangeleverde Mo-beelden)
+│   │   └── public/kong/           Kong per plek (uit het aangeleverde Kong-beeld)
 │   └── ios/                 ← stap 5: Expo / React Native
 └── supabase/                ← stap 3: migraties, policies, functies
 ```
@@ -280,6 +296,8 @@ mimic/
 
 - **Wat het is:** de complete hoofdflow uit §4 als mobiele webapp. De motor draait in de browser; er is geen server, geen account en geen sleutel nodig.
 - **Jij bent Sanne.** De andere mensen zijn fictief en reageren vanzelf. De eerstvolgende woensdagavond in de Kroeg is gepland en een tiental gasten heeft zich al aangemeld. Daan, Thomas en Ruben liken jou zodra jij je aanmeldt (dat zie je niet). Like je Daan, dan is hij je eerste voorstel.
+- **Kong:** kies Kroeg, lees de huisregels en tik *Akkoord, laat Kong kijken*. De demo-redactie keurt je na een paar seconden goed. Om afwijzen te testen: zet in het demopaneel *Kong wijst mijn volgende aanvraag af* aan.
+- **Herinneringen in de demo:** *Naar dag ervoor* en *Naar kwartier ervoor* in het demopaneel. Je krijgt de melding en de vraag *Kom je morgen?*.
 - **Openingstijd in de demo:** op het avondscherm staat *Demo: zet de klok op 20:00*. Dan gaat de deur open en druppelen de gasten binnen. Na de eerste minuut stelt Mo iedereen voor.
 - **Demopaneel** (blauwe tab rechts): speel de ander (ja/nee, bericht, Mo roepen, afronden, blokkeren, verbinding weg), zet de klok op openingstijd, laatste ronde of sluitingstijd, zet de tijd vooruit (+1 min, +2 min, +15 min, +1 dag), laat mensen binnenkomen of gaan, zet automatisch reageren uit, en lees het logboek. Met "Demo opnieuw" begin je schoon.
 - **Opslag:** alleen in deze browsertab (sessionStorage). Vernieuwen houdt je stand vast; een nieuwe tab begint opnieuw.
@@ -299,9 +317,9 @@ mimic/
 
 | Stap | Inhoud | Klaar als |
 |---|---|---|
-| **1. Motor** ✅ | `@mimic/motor` met alle spelregels uit §3–§9, inclusief avonden, demo-profielen, scenario-tests en een simulatie die de invarianten bewaakt | `npm test` groen (43 tests) |
+| **1. Motor** ✅ | `@mimic/motor` met alle spelregels uit §3–§9, inclusief avonden, demo-profielen, scenario-tests en een simulatie die de invarianten bewaakt | `npm test` groen (53 tests) |
 | **2. Webprototype** ✅ | Next.js op Vercel, alle schermen uit §4 met Mo, drukte en score. Draait volledig op de motor in de browser, zonder sleutels. **Demopaneel** om de andere persoon te besturen (ja/nee, reageren, stil worden, verbinding weg, tijd vooruit) | alle toestanden uit §5 doorlopen op een telefoon |
-| **3. Supabase** | auth, tabellen en RLS uit §13, actie-endpoint dat de motor op de server draait, realtime chat en aanwezigheid, private foto-opslag, geplande tik | twee echte accounts in twee browsers; RLS-tests groen |
+| **3. Supabase** | auth, tabellen en RLS uit §13, redactiescherm voor Kong (toelating beoordelen), herinneringen via e-mail en webpush, actie-endpoint dat de motor op de server draait, realtime chat en aanwezigheid, private foto-opslag, geplande tik | twee echte accounts in twee browsers; RLS-tests groen |
 | **4. Klaar voor pilot** | melden/moderatie, accountverwijdering, privacyverklaring, DPIA, 18+-controle, Mo door illustrator | checklist §10 afgevinkt |
 | **5. iOS** | Expo/React Native met dezelfde motor en backend, TestFlight, App Review met 4.3(b)-onderbouwing | goedgekeurd in de App Store |
 | **6. Pilot Utrecht** | vaste avonden, meten volgens §11 | |
@@ -326,9 +344,11 @@ mimic/
 3. **Mo laten natekenen** door een illustrator als vaste set houdingen; neutraal glas in de Kroeg.
 4. **Drukte-drempels** afstemmen op het verwachte aantal pilotgebruikers.
 5. **DPIA en privacyverklaring** voor het matchingveld (§10).
-6. **Openingstijden voor Koffie en Festival** vastleggen zodra de kroegavond loopt (voorstel: Koffie zaterdagochtend, Festival zaterdagmiddag).
+6. **Koffie en Festival** starten zodra de kroegavond loopt: Koffie vrijdag 10:00–11:30, Festival zaterdag 15:00–17:30 (besloten, nog niet gepland).
 7. **Bewaren en liken samenvoegen?** "Bewaren" (na een gesprek, voor het seintje "weer vrij") en "liken" (vooraf, per avond) lijken op elkaar. Na de pilot bekijken of één begrip genoeg is.
-8. **No-shows:** wie zich aanmeldt maar niet komt, houdt een plek bezet. Later eventueel een bevestiging op de dag zelf.
+8. **Kip en ei:** hoe krijgen we de eerste 40 mensen op dezelfde woensdagavond? Apart uitwerken (bijv. eerste avonden met een partnerkroeg en een fysiek evenement, uitnodigen via netwerken, wachtlijst vóór de lancering).
+9. **Redactie in de praktijk:** wie beoordeelt, hoe snel, en wat is het bezwaarproces na een afwijzing.
+10. **Intentie of thema per avond** (bijv. "serieus op zoek", "nieuwe mensen leren kennen", sport, creatief). Past bij "minder dating, meer ontmoeten".
 
 ## 19. Beslislog
 
@@ -349,4 +369,8 @@ mimic/
 | 5 dec 2026 | Beginscherm met de drie sferen; nieuw *Zo werkt Mimic* als wegklikbaar blad (`web-5dec-B`) |
 | 5 dec 2026 | **Avondconcept** vervangt "één groep, altijd open": plekken met vaste openingstijden, vooraf aanmelden en privé liken (max. 7), wachtlijst, binnenlopen als er plek is |
 | 5 dec 2026 | Pilot: Kroeg woensdag 20:00–22:30, heteroseksueel, 20 vrouwen + 20 mannen |
+| 5 dec 2026 | Herinneringen (dag ervoor, kwartier ervoor, deur open), *Zet in agenda*, bevestigen *Ik kom / Toch niet*, niet-gekomen achteraan op de wachtlijst |
+| 5 dec 2026 | **Kong de gorilla** als uitsmijter: deurbeleid op echtheid, gedrag en huisregels, nooit op uiterlijk; Mo binnen, Kong bij de deur |
+| 5 dec 2026 | Avond per stad (wonen binnen 20 km), meerdere steden kunnen tegelijk open; pilot Utrecht, 25–45 |
+| 5 dec 2026 | Momenten: Kroeg woensdagavond (pilot), Koffie vrijdag 10:00–11:30 en Festival zaterdag 15:00–17:30 (later); eerst alleen de kroeg (`motor-5dec-C`, `web-5dec-D`) |
 | 5 dec 2026 | Volgorde voorstellen: wederzijdse like → eenzijdige like → andere passende mensen; eerste minuut binnendruppelen; laatste ronde 30 min voor sluiting (`motor-5dec-B`, `web-5dec-C`) |

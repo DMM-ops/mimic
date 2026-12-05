@@ -3,7 +3,7 @@ import {
   MimicFout,
   actieveKennismaking,
   gastenlijst,
-  groepVoor,
+  pastNietBijAvond,
   leegWereld,
   openAvond,
   openUitnodiging,
@@ -27,11 +27,11 @@ import { DEMO_GASTEN } from './demo-gasten';
  * (klok, hartslag, fictieve gebruikers die reageren) en wat de interface moet onthouden.
  */
 
-export const WEB_VERSIE = 'web-5dec-C';
+export const WEB_VERSIE = 'web-5dec-D';
 export const JIJ: GebruikerId = 'jij';
 
 const HARTSLAG_MS = 20_000;
-const OPSLAG = 'mimic-demo-v2';
+const OPSLAG = 'mimic-demo-v3';
 
 /** Wat de fictieve gebruikers zeggen in een gesprek met jou. */
 const ZINNEN: Record<string, string[]> = {
@@ -79,6 +79,8 @@ export interface DemoStaat {
   auto: boolean;
   /** Wat de ander antwoordt als het om jou gaat. */
   anderZegtJa: boolean;
+  /** Demo: laat Kong je de volgende keer afwijzen. */
+  kongWijstAf: boolean;
   anderWilVervolg: boolean;
   /** Voorbij het beginscherm. */
   gestart: boolean;
@@ -107,7 +109,7 @@ const LOOPT_BINNEN = ['bram', 'koen'];
 const BOT_LIKES: [GebruikerId, GebruikerId][] = [['daan', JIJ], ['thomas', JIJ], ['ruben', JIJ]];
 const OP_AFRONDINGSSCHERM: MoUitleg[] = ['afronden_kies_vervolg', 'geen_vervolg', 'eerst_vervolg_afronden', 'vervolg_verlopen', 'sluitingstijd'];
 /** Dit zegt het scherm zelf al; geen los wolkje nodig. */
-const NIET_ALS_WOLKJE: MoUitleg[] = ['binnendruppelen', 'avond_open'];
+const NIET_ALS_WOLKJE: MoUitleg[] = ['binnendruppelen', 'avond_open', 'toelating_aangevraagd', 'herinnering_dag', 'herinnering_kwartier'];
 
 function beginStaat(): DemoStaat {
   return {
@@ -116,6 +118,7 @@ function beginStaat(): DemoStaat {
     stil: {},
     auto: true,
     anderZegtJa: true,
+    kongWijstAf: false,
     anderWilVervolg: true,
     gestart: false,
     regelsGezien: false,
@@ -192,12 +195,16 @@ export class Demo {
    * Een paar gasten liken jou al, zodat je kunt zien hoe wederzijdse likes voorgaan.
    */
   private planAgenda() {
+    // Kong heeft de fictieve gasten al toegelaten; jij vraagt het zelf aan.
+    for (const id of Object.keys(this.staat.wereld.profielen)) {
+      if (id !== JIJ && !this.staat.wereld.toelating[id]) this.doe({ type: 'beoordeel', gebruiker: id, goedgekeurd: true }, true);
+    }
     for (const avond of pilotAvonden(this.nu())) {
       if (this.staat.wereld.avonden[avond.id]) continue;
       this.doe({ type: 'plan_avond', avond }, true);
       const av = this.staat.wereld.avonden[avond.id]!;
       const gasten = Object.values(this.staat.wereld.profielen).filter(
-        (p) => p.id !== JIJ && !LOOPT_BINNEN.includes(p.id) && groepVoor(av, p),
+        (p) => p.id !== JIJ && !LOOPT_BINNEN.includes(p.id) && !pastNietBijAvond(av, p),
       );
       for (const p of gasten) this.doe({ type: 'aanmelden', door: p.id, avond: av.id }, true);
       // Gasten liken elkaar ook een beetje.
@@ -305,8 +312,24 @@ export class Demo {
         if (g.type === 'vervolg_gestart' && !opAfronding) {
           toasts = [...toasts, { id: ++teller, tekst: 'Jullie willen allebei verder. Je vindt het gesprek bij Contacten.' }];
         }
+        if (g.type === 'toelating' && g.status === 'in_beoordeling') {
+          // Demo: de redactie (Kong) beoordeelt binnen een paar seconden.
+          this.later(2500, () => {
+            if (this.staat.wereld.toelating[JIJ]?.status === 'in_beoordeling') {
+              this.doe({ type: 'beoordeel', gebruiker: JIJ, goedgekeurd: !this.staat.kongWijstAf, ...(this.staat.kongWijstAf ? { reden: 'Je foto is niet herkenbaar genoeg. Kies een recente foto waarop je gezicht goed te zien is.' } : {}) }, true);
+            }
+          });
+        }
         if (g.type === 'avond_open') {
           toasts = [...toasts, { id: ++teller, tekst: 'De kroeg is open! Kom binnen.' }];
+        }
+        if (g.type === 'herinnering') {
+          const av = s.wereld.avonden[g.avond];
+          const tijd = av ? new Date(av.begin).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : '';
+          toasts = [
+            ...toasts,
+            { id: ++teller, tekst: g.soort === 'dag_ervoor' ? `Mimic: morgen om ${tijd} gaat de kroeg open. Kom je?` : `Mimic: over een kwartier gaat de deur open.` },
+          ];
         }
         if (g.type === 'vervolg_beeindigd') {
           toasts = [...toasts, { id: ++teller, tekst: 'Een vervolgcontact is afgerond.' }];
@@ -489,7 +512,7 @@ export class Demo {
     this.verwerk(alle);
   }
 
-  zetInstelling(w: Partial<Pick<DemoStaat, 'auto' | 'anderZegtJa' | 'anderWilVervolg' | 'regelsGezien' | 'gestart' | 'gekozenPlek'>>) {
+  zetInstelling(w: Partial<Pick<DemoStaat, 'auto' | 'anderZegtJa' | 'anderWilVervolg' | 'regelsGezien' | 'gestart' | 'gekozenPlek' | 'kongWijstAf'>>) {
     this.zet(w);
   }
 
@@ -548,11 +571,14 @@ export function laatsteKennismaking(w: Wereld, id: GebruikerId): Kennismaking | 
 
 function beschrijf(a: Actie): string {
   if (a.type === 'tik' || a.type === 'plan_avond') return a.type;
+  if (a.type === 'beoordeel') return `Kong ${a.goedgekeurd ? 'laat' : 'weigert'} ${a.gebruiker === JIJ ? 'jou' : a.gebruiker}${a.goedgekeurd ? ' toe' : ''}`;
   const wie = a.door === JIJ ? 'Jij' : a.door;
   switch (a.type) {
     case 'binnenkomen': return `${wie} komt binnen`;
     case 'aanmelden': return `${wie} meldt zich aan`;
     case 'afmelden': return `${wie} meldt zich af`;
+    case 'vraag_toelating': return `${wie} vraagt toelating`;
+    case 'bevestigen': return `${wie}: ${a.komt ? 'ik kom' : 'toch niet'}`;
     case 'like': return `${wie} liket ${a.wie === JIJ ? 'jou' : a.wie}`;
     case 'unlike': return `${wie} haalt like weg`;
     case 'antwoorden': return `${wie} zegt ${a.ja ? 'ja' : 'nee'}`;
@@ -582,6 +608,16 @@ function foutTekst(e: MimicFout): string {
     niet_aangemeld: 'Meld je eerst aan.',
     al_aangemeld: 'Je bent al aangemeld.',
     max_likes: 'Je hebt al 7 likes. Haal er eerst een weg.',
+    niet_toegelaten: 'Kong moet je profiel eerst goedkeuren.',
+    profiel_onvolledig: 'Je profiel is nog niet compleet.',
   };
+  if (e.code === 'past_niet') {
+    const reden: Record<string, string> = {
+      afstand: 'Deze avond is voor mensen die binnen 20 km wonen.',
+      leeftijd: 'Deze avond is voor een andere leeftijd.',
+      doelgroep: 'Deze avond is voor een andere doelgroep.',
+    };
+    return reden[e.message] ?? 'Deze avond past niet bij je profiel.';
+  }
   return teksten[e.code] ?? 'Dat lukte niet.';
 }

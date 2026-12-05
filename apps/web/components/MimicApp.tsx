@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { MAX_VERVOLGCONTACTEN, actieveKennismaking, openUitnodiging } from '@mimic/motor';
+import { MAX_VERVOLGCONTACTEN, actieveKennismaking, isToegelaten, openUitnodiging } from '@mimic/motor';
 import { JIJ, laatsteKennismaking } from '@/lib/demo';
 import { useDemo } from '@/lib/useDemo';
 import { Kennismakingchat, Vervolgchat } from './Chat';
@@ -9,6 +9,7 @@ import { DemoPaneel } from './DemoPaneel';
 import { Avatar, MoWolk } from './onderdelen';
 import { Afronding, Beginscherm, Binnen, PlekKiezen, Voorstel, ZoWerktMimic } from './Schermen';
 import { Avondscherm } from './Avond';
+import { Deur } from './Deur';
 
 type Tab = 'binnen' | 'contacten';
 
@@ -92,6 +93,8 @@ export default function MimicApp() {
     inhoud = <Voorstel demo={demo} staat={staat} uitnodiging={u} />;
   } else if (w.aanwezig[JIJ]) {
     inhoud = <Binnen demo={demo} staat={staat} />;
+  } else if (staat.gekozenPlek && !isToegelaten(w, JIJ)) {
+    inhoud = <Deur demo={demo} staat={staat} plek={staat.gekozenPlek} onTerug={() => demo.zetInstelling({ gekozenPlek: undefined })} />;
   } else if (staat.gekozenPlek && demo.avondVoor(staat.gekozenPlek)) {
     inhoud = (
       <Avondscherm

@@ -1,6 +1,6 @@
 'use client';
 
-import { LAATSTE_RONDE_MS, MOTOR_VERSIE, actieveKennismaking, isOpen, openUitnodiging } from '@mimic/motor';
+import { HERINNERING_DAG_MS, HERINNERING_KWARTIER_MS, LAATSTE_RONDE_MS, MOTOR_VERSIE, actieveKennismaking, isOpen, openUitnodiging } from '@mimic/motor';
 import { JIJ, WEB_VERSIE, laatsteKennismaking, type Demo, type DemoStaat } from '@/lib/demo';
 
 const STATUS: Record<string, string> = {
@@ -66,6 +66,12 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
         </div>
       )}
 
+      <h3>Kong bij de deur</h3>
+      <label>
+        <input type="checkbox" checked={staat.kongWijstAf} onChange={(e) => demo.zetInstelling({ kongWijstAf: e.target.checked })} />
+        Kong wijst mijn volgende aanvraag af (om te testen)
+      </label>
+
       <h3>Automatisch</h3>
       <label>
         <input type="checkbox" checked={staat.auto} onChange={(e) => demo.zetInstelling({ auto: e.target.checked })} />
@@ -83,7 +89,11 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
       <h3>De kroegavond</h3>
       <div className="rij">
         {kroeg && !isOpen(kroeg, demo.nu()) && (
-          <button className="d" onClick={() => demo.springNaar(kroeg.begin)}>Klok naar openingstijd</button>
+          <>
+            <button className="d" onClick={() => demo.springNaar(kroeg.begin - HERINNERING_DAG_MS)}>Naar dag ervoor</button>
+            <button className="d" onClick={() => demo.springNaar(kroeg.begin - HERINNERING_KWARTIER_MS)}>Naar kwartier ervoor</button>
+            <button className="d" onClick={() => demo.springNaar(kroeg.begin)}>Klok naar openingstijd</button>
+          </>
         )}
         {kroeg && isOpen(kroeg, demo.nu()) && (
           <>
@@ -127,7 +137,9 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
 
       <h3>Zo test je alles</h3>
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5, color: '#c7dbe8' }}>
-        <li><b>Avond:</b> kies Kroeg, meld je aan, like Daan, en zet de klok op openingstijd. Daan liket jou ook: hij is je eerste voorstel.</li>
+        <li><b>Kong:</b> kies Kroeg, lees de huisregels en laat Kong kijken. Na een paar seconden ben je binnen.</li>
+        <li><b>Avond:</b> meld je aan, like Daan, en zet de klok op openingstijd. Daan liket jou ook: hij is je eerste voorstel.</li>
+        <li><b>Herinneringen:</b> “Naar dag ervoor” geeft de vraag “Kom je morgen?”; “Toch niet” geeft je plek aan de wachtlijst.</li>
         <li><b>Dubbele ja:</b> ga binnen en zeg ja.</li>
         <li><b>Geen match:</b> zet “zegt ja” uit, of kies zelf nee.</li>
         <li><b>Verlopen:</b> zet automatisch uit, zeg ja, dan +2 min.</li>

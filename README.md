@@ -21,8 +21,8 @@ npm run dev        # webprototype op http://localhost:3000
 
 | Onderdeel | Map | Status |
 |---|---|---|
-| Motor met alle spelregels, inclusief avonden | `packages/motor` | ✅ `motor-5dec-B` |
-| Webprototype met avond, gastenlijst en demopaneel | `apps/web` | ✅ `web-5dec-C` |
+| Motor met alle spelregels, inclusief avonden | `packages/motor` | ✅ `motor-5dec-C` |
+| Webprototype met avond, gastenlijst en demopaneel | `apps/web` | ✅ `web-5dec-D` |
 | Backend (Supabase) | `supabase` | stap 3 |
 | iPhone-app (Expo) | `apps/ios` | stap 5 |
 
@@ -35,7 +35,9 @@ const nu = Date.now();
 let wereld = leegWereld(DEMO_PROFIELEN);
 
 // Een kroegavond plannen (20 vrouwen + 20 mannen), aanmelden en privé liken.
-({ wereld } = voerUit(wereld, { type: 'plan_avond', avond: { id: 'wo', plek: 'kroeg', begin: nu, eind: nu + 9_000_000, groepen: PILOT_AVOND.groepen } }, nu));
+const { weekdag, beginUur, beginMinuut, duurMinuten, ...karakter } = PILOT_AVOND; // Utrecht, 20 km, 25–45
+({ wereld } = voerUit(wereld, { type: 'plan_avond', avond: { ...karakter, id: 'wo', begin: nu, eind: nu + 9_000_000 } }, nu));
+({ wereld } = voerUit(wereld, { type: 'beoordeel', gebruiker: 'jij', goedgekeurd: true }, nu)); // Kong laat je toe
 ({ wereld } = voerUit(wereld, { type: 'aanmelden', door: 'jij', avond: 'wo' }, nu));
 ({ wereld } = voerUit(wereld, { type: 'binnenkomen', door: 'jij', avond: 'wo' }, nu));
 ```

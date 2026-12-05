@@ -3,7 +3,7 @@
  * Wijzig een getal alleen samen met ARCHITECTUUR.md (hoofdstuk Spelregels).
  */
 
-export const MOTOR_VERSIE = 'motor-5dec-B';
+export const MOTOR_VERSIE = 'motor-5dec-C';
 
 const MINUUT = 60_000;
 const UUR = 60 * MINUUT;
@@ -48,6 +48,16 @@ export const MAX_LIKES_PER_AVOND = 7;
  */
 export const KOPPELEN_NA_OPENING_MS = 1 * MINUUT;
 
+/** Herinneringen: de dag ervoor (vanaf dan kun je ook bevestigen) en een kwartier ervoor. */
+export const HERINNERING_DAG_MS = 24 * UUR;
+export const HERINNERING_KWARTIER_MS = 15 * MINUUT;
+
+/** Wie zo vaak aangemeld was maar niet kwam (en niet afzei), staat achteraan op de wachtlijst. */
+export const NIET_GEKOMEN_GRENS = 2;
+
+/** Minimumleeftijd voor Mimic. */
+export const MINIMUM_LEEFTIJD = 18;
+
 /** Zo lang voor sluitingstijd roept Mo: laatste ronde! */
 export const LAATSTE_RONDE_MS = 30 * MINUUT;
 
@@ -58,6 +68,11 @@ export const LAATSTE_RONDE_MS = 30 * MINUUT;
  */
 export const PILOT_AVOND = {
   plek: 'kroeg' as const,
+  stad: 'Utrecht',
+  middelpunt: { lat: 52.0907, lon: 5.1214 },
+  straalKm: 20,
+  leeftijdMin: 25,
+  leeftijdMax: 45,
   weekdag: 3, // woensdag (0 = zondag)
   beginUur: 20,
   beginMinuut: 0,

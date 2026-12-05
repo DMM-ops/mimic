@@ -5,6 +5,7 @@ export interface PlekInfo {
   naam: string;
   zin: string;
   mo: string; // pad naar Mo in outfit
+  kong: string; // Kong in outfit: barista-schort, portiersgilet, crewvest
   icoon: string; // drukte- en score-icoon
   icoonNaam: string; // voor schermlezers: pinda's, bonen, bandjes
   moPlekje: string; // waar Mo staat
@@ -17,6 +18,7 @@ export const PLEKKEN: Record<Plek, PlekInfo> = {
     naam: 'Koffie',
     zin: 'Rustig kennismaken aan een koffietafeltje.',
     mo: '/mo/koffie.png',
+    kong: '/kong/koffie.png',
     icoon: 'boon',
     icoonNaam: 'bonen',
     moPlekje: 'bij de koffiemachine',
@@ -27,6 +29,7 @@ export const PLEKKEN: Record<Plek, PlekInfo> = {
     naam: 'Kroeg',
     zin: 'Gezellig aan de bar, met een drankje erbij.',
     mo: '/mo/kroeg.png',
+    kong: '/kong/kroeg.png',
     icoon: 'pinda',
     icoonNaam: "pinda's",
     moPlekje: 'aan de bar',
@@ -37,6 +40,7 @@ export const PLEKKEN: Record<Plek, PlekInfo> = {
     naam: 'Festival',
     zin: 'Muziek, lichtjes en een praatje tussen de bands door.',
     mo: '/mo/festival.png',
+    kong: '/kong/festival.png',
     icoon: 'bandje',
     icoonNaam: 'bandjes',
     moPlekje: 'bij de foodtruck',

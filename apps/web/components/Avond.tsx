@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  HERINNERING_DAG_MS,
   MAX_LIKES_PER_AVOND,
   aanmeldingVan,
   drukte,
@@ -9,7 +10,7 @@ import {
   likesVan,
   type Avond,
 } from '@mimic/motor';
-import { datumTekst, overTekst, tijdTekst } from '@/lib/agenda';
+import { datumTekst, downloadAgenda, overTekst, tijdTekst } from '@/lib/agenda';
 import { JIJ, type Demo, type DemoStaat } from '@/lib/demo';
 import { PLEKKEN } from '@/lib/plekken';
 import { useNu } from '@/lib/useDemo';
@@ -47,7 +48,11 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
         <p className="klein">{datumTekst(avond.begin)}</p>
         <h1 className="titel">{p.naam}avond</h1>
         <p className="tekst">
-          {tijdTekst(avond.begin)}–{tijdTekst(avond.eind)} · Utrecht
+          {tijdTekst(avond.begin)}–{tijdTekst(avond.eind)} · {avond.stad}
+        </p>
+        <p className="klein">
+          Voor wie binnen {avond.straalKm} km van {avond.stad} woont · {avond.leeftijdMin}–{avond.leeftijdMax} jaar
+          {avond.intentie ? ` · ${avond.intentie}` : ''}
         </p>
       </div>
 
@@ -69,11 +74,36 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
 
       {!aanm && (
         <>
-          <MoWolk tekst={`Meld je aan voor de ${p.naam.toLowerCase()}avond. Dan zie je wie er komt en kun je privé tot ${MAX_LIKES_PER_AVOND} mensen liken. Die stel ik als eerste aan je voor.`} />
+          <MoWolk
+            spreker="kong"
+            tekst={`Zet je op de lijst voor de ${p.naam.toLowerCase()}avond. Dan zie je wie er komt en kun je privé tot ${MAX_LIKES_PER_AVOND} mensen liken. Mo stelt die als eerste aan je voor.`}
+          />
           <button className="knop knop-primair knop-blok" onClick={() => demo.jij({ type: 'aanmelden', avond: avond.id })}>
             Meld je aan
           </button>
         </>
+      )}
+
+      {aanm?.status === 'aangemeld' && !open && nu >= avond.begin - HERINNERING_DAG_MS && (
+        <div className="kaart" style={{ gap: 10, boxShadow: 'inset 0 0 0 2px var(--oranje-licht)' }}>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <img src="/kong/hoofd.png" alt="" style={{ width: 48, height: 'auto' }} />
+            <strong style={{ fontFamily: 'var(--serif)', fontSize: 20, fontWeight: 500 }}>
+              {aanm.bevestigd ? 'Je komt. Kong houdt je plek vast.' : `Kom je ${new Date(avond.begin).toDateString() === new Date(nu).toDateString() ? 'vanavond' : 'morgen'}?`}
+            </strong>
+          </div>
+          {!aanm.bevestigd && (
+            <div className="knop-rij">
+              <button className="knop knop-tweede" onClick={() => demo.jij({ type: 'bevestigen', avond: avond.id, komt: false })}>
+                Toch niet
+              </button>
+              <button className="knop knop-primair" onClick={() => demo.jij({ type: 'bevestigen', avond: avond.id, komt: true })}>
+                Ik kom!
+              </button>
+            </div>
+          )}
+          {!aanm.bevestigd && <p className="klein">Kun je niet? Zeg het nu, dan krijgt iemand op de wachtlijst je plek.</p>}
+        </div>
       )}
 
       {aanm && (
@@ -87,9 +117,14 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
                 : 'Je krijgt bericht zodra de deur opengaat.'}
           </p>
           {!open && (
-            <button className="knop-tekst knop" style={{ alignSelf: 'flex-start', padding: '6px 0' }} onClick={() => demo.jij({ type: 'afmelden', avond: avond.id })}>
-              Afmelden
-            </button>
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+              <button className="knop-tekst knop" style={{ padding: '6px 0' }} onClick={() => downloadAgenda(avond, `${p.naam}avond`)}>
+                Zet in agenda
+              </button>
+              <button className="knop-tekst knop" style={{ padding: '6px 0' }} onClick={() => demo.jij({ type: 'afmelden', avond: avond.id })}>
+                Afmelden
+              </button>
+            </div>
           )}
         </div>
       )}

@@ -1,6 +1,14 @@
 import type { MoUitleg, Profiel } from './types';
 
 /**
+ * Wie zegt wat? Mo is de wingman binnen (gesprekken, uitleg). Kong de gorilla is de uitsmijter bij de deur:
+ * toelating, gastenlijst, herinneringen, openen en sluiten. Kong heeft een discreet oortje en een V-embleem,
+ * en draagt een portiersgilet in de Kroeg, een barista-schort bij Koffie en een crewvest op Festival.
+ */
+export type Spreker = 'mo' | 'kong';
+
+
+/**
  * Mo, de spotlijster: Mimic's wingman. Onzijdig, dus in teksten altijd 'Mo', nooit 'hij' of 'zij'.
  * Mo verstuurt nooit een bericht namens iemand en verzint geen overeenkomsten:
  * de haakjes komen letterlijk uit wat gebruikers zelf schreven.
@@ -8,18 +16,24 @@ import type { MoUitleg, Profiel } from './types';
 
 /** Korte uitleg in Mo's praatwolkje: wat er gebeurt en waarom. */
 export const MO_UITLEG: Record<MoUitleg, string> = {
+  toelating_aangevraagd: 'Even kijken. Ik check of je profiel echt en compleet is. Op uiterlijk let ik niet, op de huisregels wel.',
+  toegelaten: 'Je staat goed. Welkom bij Mimic! Kies een avond en meld je aan.',
+  niet_toegelaten: 'Zo kan ik je nog niet binnenlaten. Pas je profiel aan en vraag het opnieuw.',
+  herinnering_dag: 'Morgen gaat de deur open! Kom je? Laat het even weten, dan houd ik je plek vast.',
+  herinnering_kwartier: 'Over een kwartier gaat de deur open. Ik sta klaar.',
+  bevestigd: 'Top, ik reken op je. Tot straks bij de deur!',
   aangemeld:
-    'Je staat op de gastenlijst! Kijk wie er nog meer komt en like privé wie je leuk lijkt. Wederzijdse likes stel ik als eerste aan elkaar voor.',
+    'Je staat op de lijst! Kijk wie er nog meer komt en like privé wie je leuk lijkt. Mo stelt wederzijdse likes als eerste aan elkaar voor.',
   wachtlijst:
     'Het is vol, dus je staat op de wachtlijst. Meldt iemand zich af, dan schuif je vanzelf door. Ik laat het je weten.',
   van_wachtlijst: 'Goed nieuws: er kwam een plek vrij. Je staat nu op de gastenlijst!',
-  binnengelopen: 'Je liep zomaar binnen en er was nog plek. Welkom!',
-  avond_open: 'De deur is open! Kom binnen, dan stel ik je voor aan je likes.',
+  binnengelopen: 'Je liep zomaar binnen en er was nog plek. Kom erin!',
+  avond_open: 'De deur is open! Kom binnen, Mo staat al aan de bar.',
   binnendruppelen:
     'Fijn dat je er bent! Iedereen druppelt nog even binnen. Over een minuutje stel ik iedereen voor, te beginnen met wie elkaar allebei geliked heeft.',
   laatste_ronde: 'Laatste ronde! Over een halfuur gaat de deur dicht. Loopt het gesprek goed? Denk alvast aan een vervolg.',
   sluitingstijd:
-    'Sluitingstijd! Bedankt voor je komst. Wil je met iemand verder? Dat kun je nog 24 uur aangeven.',
+    'Sluitingstijd, mensen! Bedankt voor je komst. Wil je met iemand verder? Dat kun je nog 24 uur aangeven.',
   een_tegelijk:
     'Hier praat je met één persoon tegelijk, net als aan de bar. Zo krijgt de ander je volle aandacht.',
   uitnodiging_verlopen:
@@ -40,6 +54,36 @@ export const MO_UITLEG: Record<MoUitleg, string> = {
     'Je was een tijd weg, dus je bent naar buiten gelopen. Een lopend gesprek is netjes afgesloten.',
   mo_op: 'Ik ben in dit gesprek al twee keer aangeschoven. Nu is het aan jullie!',
   geblokkeerd: 'Geregeld. Jullie komen elkaar in Mimic niet meer tegen.',
+};
+
+/** Kong spreekt over de deur; Mo over alles binnen. */
+export const UITLEG_SPREKER: Record<MoUitleg, Spreker> = {
+  toelating_aangevraagd: 'kong',
+  toegelaten: 'kong',
+  niet_toegelaten: 'kong',
+  herinnering_dag: 'kong',
+  herinnering_kwartier: 'kong',
+  bevestigd: 'kong',
+  aangemeld: 'kong',
+  wachtlijst: 'kong',
+  van_wachtlijst: 'kong',
+  binnengelopen: 'kong',
+  avond_open: 'kong',
+  sluitingstijd: 'kong',
+  binnendruppelen: 'mo',
+  laatste_ronde: 'mo',
+  een_tegelijk: 'mo',
+  uitnodiging_verlopen: 'mo',
+  niet_beantwoord: 'mo',
+  afgewezen: 'mo',
+  niemand_beschikbaar: 'mo',
+  eerst_vervolg_afronden: 'mo',
+  afronden_kies_vervolg: 'mo',
+  geen_vervolg: 'mo',
+  vervolg_verlopen: 'mo',
+  afwezig_vertrokken: 'mo',
+  mo_op: 'mo',
+  geblokkeerd: 'mo',
 };
 
 /** De neutrale afsluiting die de ander ziet, ongeacht de reden. */

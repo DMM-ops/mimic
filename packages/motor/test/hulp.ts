@@ -13,6 +13,11 @@ import {
 export const OPEN_AVOND = {
   id: 'altijd',
   plek: 'kroeg' as const,
+  stad: 'Overal',
+  middelpunt: { lat: 52.0907, lon: 5.1214 },
+  straalKm: 1000,
+  leeftijdMin: 18,
+  leeftijdMax: 99,
   begin: -(10 ** 9), // al lang open: geen binnendruppelen in deze tests
   eind: 10 ** 13,
   groepen: [
@@ -33,6 +38,7 @@ export class Spel {
     this.wereld = leegWereld([...DEMO_PROFIELEN, ...extra]);
     // Standaard een avond die altijd open is, met ruim plek voor iedereen.
     this.wereld = voerUit(this.wereld, { type: 'plan_avond', avond: OPEN_AVOND }, 0).wereld;
+    this.wereld = laatIedereenToe(this.wereld);
   }
 
   doe(actie: Actie): Gebeurtenis[] {
@@ -88,12 +94,20 @@ export class Spel {
   }
 }
 
+/** Kong keurt iedereen goed (voor tests die niet over toelating gaan). */
+export function laatIedereenToe(w: Wereld, nu = 0): Wereld {
+  for (const id of Object.keys(w.profielen)) {
+    w = voerUit(w, { type: 'beoordeel', gebruiker: id, goedgekeurd: true }, nu).wereld;
+  }
+  return w;
+}
+
 export function profiel(id: string, over: Partial<Profiel> = {}): Profiel {
   return {
     id,
     voornaam: id,
     leeftijd: 33,
-    fotoUrl: '',
+    fotoUrl: `/demo/${id}.jpg`,
     matchgeslacht: 'man',
     zoekt: ['vrouw'],
     leeftijdMin: 25,

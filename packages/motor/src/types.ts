@@ -60,13 +60,35 @@ export interface AvondGroep {
 export interface Avond {
   id: string;
   plek: Plek;
+  /** Het karakter van de avond: waar, voor wie. */
+  stad: string;
+  middelpunt: { lat: number; lon: number };
+  straalKm: number;
+  leeftijdMin: number;
+  leeftijdMax: number;
+  /** Optioneel: waar deze avond om draait, bijv. "Serieus op zoek". */
+  intentie?: string;
   begin: Tijd;
   eind: Tijd;
   groepen: AvondGroep[];
   /** Wat de motor al gemeld heeft. */
+  dagErvoorGemeld: boolean;
+  kwartierErvoorGemeld: boolean;
   openGemeld: boolean;
   laatsteRondeGemeld: boolean;
   gesloten: boolean;
+}
+
+/** Waarom iemand niet bij een avond past. */
+export type PastNietReden = 'doelgroep' | 'afstand' | 'leeftijd';
+
+/** Kongs deurbeleid: een profiel wordt eerst beoordeeld op echtheid en huisregels, nooit op uiterlijk. */
+export type ToelatingStatus = 'in_beoordeling' | 'goedgekeurd' | 'afgewezen';
+export interface Toelating {
+  status: ToelatingStatus;
+  /** Uitlegbare reden bij afwijzen, bijv. "geen herkenbare foto". */
+  reden?: string;
+  tijd: Tijd;
 }
 
 export type AanmeldStatus = 'aangemeld' | 'wachtlijst' | 'afgemeld';
@@ -78,6 +100,12 @@ export interface Aanmelding {
   status: AanmeldStatus;
   /** Binnengelopen zonder vooraf aan te melden. */
   binnengelopen: boolean;
+  /** Op de dag zelf bevestigd: ik kom. */
+  bevestigd?: boolean;
+  /** Is iemand die avond echt binnen geweest? */
+  binnenGeweest?: boolean;
+  /** Aangemeld, niet afgemeld, en niet gekomen. */
+  nietGekomen?: boolean;
 }
 
 /** Privé like voor iemand op de gastenlijst van een avond. */
@@ -147,6 +175,7 @@ export interface Afkoeling { paar: [GebruikerId, GebruikerId]; tot: Tijd }
 export interface Wereld {
   profielen: Record<GebruikerId, Profiel>;
   avonden: Record<string, Avond>;
+  toelating: Record<GebruikerId, Toelating>;
   aanmeldingen: Aanmelding[];
   likes: Like[];
   aanwezig: Record<GebruikerId, Aanwezigheid>;
@@ -162,8 +191,13 @@ export interface Wereld {
 
 /* ---------------- Acties ---------------- */
 
+export type NieuweAvond = Omit<Avond, 'dagErvoorGemeld' | 'kwartierErvoorGemeld' | 'openGemeld' | 'laatsteRondeGemeld' | 'gesloten'>;
+
 export type Actie =
-  | { type: 'plan_avond'; avond: Omit<Avond, 'openGemeld' | 'laatsteRondeGemeld' | 'gesloten'> }
+  | { type: 'plan_avond'; avond: NieuweAvond }
+  | { type: 'vraag_toelating'; door: GebruikerId }
+  | { type: 'beoordeel'; gebruiker: GebruikerId; goedgekeurd: boolean; reden?: string }
+  | { type: 'bevestigen'; door: GebruikerId; avond: string; komt: boolean }
   | { type: 'aanmelden'; door: GebruikerId; avond: string }
   | { type: 'afmelden'; door: GebruikerId; avond: string }
   | { type: 'like'; door: GebruikerId; avond: string; wie: GebruikerId }
@@ -189,6 +223,12 @@ export type Actie =
 /* ---------------- Gebeurtenissen (wat de interface toont) ---------------- */
 
 export type MoUitleg =
+  | 'toelating_aangevraagd'
+  | 'toegelaten'
+  | 'niet_toegelaten'
+  | 'herinnering_dag'
+  | 'herinnering_kwartier'
+  | 'bevestigd'
   | 'aangemeld'
   | 'wachtlijst'
   | 'van_wachtlijst'
@@ -224,7 +264,9 @@ export type Gebeurtenis =
   | { type: 'mo_uitleg'; voor: GebruikerId[]; sleutel: MoUitleg }
   | { type: 'vertrokken'; voor: GebruikerId[] }
   | { type: 'avond_open'; voor: GebruikerId[]; avond: string }
-  | { type: 'avond_dicht'; voor: GebruikerId[]; avond: string };
+  | { type: 'avond_dicht'; voor: GebruikerId[]; avond: string }
+  | { type: 'herinnering'; voor: GebruikerId[]; avond: string; soort: 'dag_ervoor' | 'kwartier_ervoor' }
+  | { type: 'toelating'; voor: GebruikerId[]; status: ToelatingStatus; reden?: string };
 
 export interface Uitkomst {
   wereld: Wereld;
@@ -250,7 +292,9 @@ export type FoutCode =
   | 'past_niet'
   | 'niet_aangemeld'
   | 'al_aangemeld'
-  | 'max_likes';
+  | 'max_likes'
+  | 'niet_toegelaten'
+  | 'profiel_onvolledig';
 
 export class MimicFout extends Error {
   constructor(public code: FoutCode, bericht?: string) {
