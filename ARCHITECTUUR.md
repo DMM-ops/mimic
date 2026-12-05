@@ -1,0 +1,306 @@
+# Mimic: architectuur en spelregels
+
+> **Lees dit eerst aan het begin van elke sessie.** Dit is het leidende document van Mimic.
+> Wat hier staat is bindend voor ontwerp, code en backend. Wijzig je een spelregel, wijzig dan dit document,
+> `packages/motor/src/constanten.ts` en de tests in dezelfde oplevering.
+
+| | |
+|---|---|
+| Product | Mimic: datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst |
+| Pay-off | **Online ontmoeten - zoals in het echte leven** |
+| Eigenaar | Gerjon (Triore) |
+| Documentversie | `arch-5dec-B` |
+| Motorversie | `motor-5dec-A` (zie `MOTOR_VERSIE`) |
+| Status | Stap 1 (motor) klaar. Volgende: stap 2, het webprototype |
+
+---
+
+## 1. Wat Mimic is
+
+Op gewone datingapps praat je met honderd mensen tegelijk, swipe je door stapels profielen en word je beoordeeld door algoritmes die verdienen aan je tijd in de app. In het echte leven werkt dat anders: je stapt een kroeg binnen, praat met één persoon, en het klikt of niet. Mimic doet dat na.
+
+- **Doelgroep:** 25–45 jaar, 18+ verplicht.
+- **Pilot:** Utrecht, met vaste avonden zodat genoeg mensen tegelijk binnen zijn.
+- **Einddoel:** zelfstandige iPhone-app in de App Store. Eerst een mobiel webprototype.
+- **Verdienmodel:** start gratis en zonder reclame. Later lokale sponsors of dateplekken, altijd buiten het gesprek. Chatinhoud en datingvoorkeuren worden nooit voor reclame gebruikt.
+
+## 2. Merk
+
+- **Naam:** Mimic. Woordmerk in kleine letters: **mimic**. Gekozen na het afvallen van Goose (al een dating-app), Wing (vol in de dating-categorie), Genie (Disney), Watson (IBM) en Mock (betekent nep of bespotten).
+- **Personage:** **Mo, de spotlijster (mockingbird)**. De wingman van Mimic. Spotlijsters horen bij de vogelfamilie *Mimidae* en doen andere geluiden na: Mo komt uit de familie van de naam. Mo is **onzijdig**, wingman en wingvrouw tegelijk. In teksten altijd "Mo", nooit "hij" of "zij".
+- **Mo per plek** (sfeer, niet een aparte groep):
+
+  | Plek | Outfit | Rekwisiet | Drukte-icoon |
+  |---|---|---|---|
+  | Kroeg | roestbruin gilet | glas (bij voorkeur neutraal: bier of fris) | doppinda |
+  | Koffie | olijfgroen gilet | koffiekopje | koffieboon |
+  | Festival | oranje gilet, zonnebril op het hoofd | festivalbandje | festivalbandje |
+
+  Steeds met een klein Mimic-badge op het gilet zodra het beeldmerk vastligt. Mo kijkt open en vriendelijk, nooit nors of spottend.
+- **Beeld van Mo:** vlakke versie voor het app-icoon en kleine formaten; geïllustreerde versie voor grote momenten. De huidige beelden zijn AI-referenties. Vóór de lancering laat een illustrator Mo opnieuw tekenen als vaste set (aanschuiven, uitleggen, zwaaien, wachten), zodat het merk echt van Mimic is.
+- **Beeldmerk/app-icoon:** nog open (zie §15). Vierkant, 1024×1024, zonder transparantie; iOS rondt de hoeken zelf af. Kandidaten: Mo als icoon, of twee gespiegelde vleugels die een m vormen. Geen tafel (te statisch).
+- **Stijl:** warm en rustig. Diepe espressotinten (`#140C09`, `#22150F`), crème tekst (`#F3E6D3`), gebrand oranje voor primaire acties (`#C4581F`). Serif voor titels (Fraunces), goed leesbare sans-serif voor chat (Inter). Per plek realistische fotografie, gedempt tijdens de chat zodat tekst leesbaar blijft. Grote tikvlakken (≥ 44 px), contrast ≥ 4,5:1, toetsenbordbediening en labels voor schermlezers.
+
+## 3. Spelregels (bindend)
+
+Alle getallen staan in `packages/motor/src/constanten.ts`.
+
+| Regel | Waarde | Waarom |
+|---|---|---|
+| Kennismakingen tegelijk | **1** | Zoals aan de bar: volle aandacht voor één persoon |
+| Uitnodiging vervalt na | **2 minuten** | Oogcontact dat niet wordt beantwoord |
+| Open uitnodigingen per persoon | **1** | Geen stapels onbeantwoorde uitnodigingen |
+| Weglopen | **altijd en meteen** | Geen minimale gespreksduur, geen uitleg. Stilte kan niemand vasthouden |
+| Automatisch vertrekken na | **15 minuten** zonder teken van leven | Een lopend gesprek sluit dan neutraal af |
+| Vervolgcontacten tegelijk | **max. 3** | In het echte leven een paar nummers, geen twintig |
+| Keuze voor vervolg | **24 uur** na afronden | Daarna vervalt de keuze |
+| Mo per gesprek | **max. 2 keer** | Anders wordt Mo de derde persoon aan tafel |
+| Gespreksscore | **1–5**, Mo vliegt in **onder de 3** (dus bij 1 of 2) | Hulp zonder dat je hoeft te roepen |
+| Afkoeling na nee, verlopen of afgerond | **12 uur** hetzelfde paar niet opnieuw | Wederzijds bewaard gaat hier voor |
+| Drukte-iconen | 0–5, drempels 1 / 4 / 10 / 20 / 40 mensen binnen | Afstemmen tijdens de pilot |
+| Exacte aantallen tonen | pas vanaf **5** mensen binnen | Niemand herleidbaar |
+
+Verder:
+- **Eén groep.** Iedereen die binnen is zit in één groep, welke plek ook gekozen is. De plek bepaalt alleen de sfeer.
+- **Alleen wederzijds passend.** Leeftijd, globale afstand en wie iemand wil ontmoeten moeten van beide kanten kloppen.
+- **Langste wachttijd gaat voor** bij meerdere kandidaten. Wie een nee kreeg of een verlopen uitnodiging had, houdt zijn wachttijd.
+- **Geen** openbare populariteitsscores, koopbare voorrang, swipefeeds of stapels uitnodigingen.
+- **Neutraal afscheid.** De ander ziet altijd alleen "Bedankt voor het gesprek", ook bij afwezigheid of blokkeren.
+- **Privé kiezen.** Ja of nee op een uitnodiging en op vervolg ziet de ander niet. Een nee op vervolg hoort de ander pas als hij of zij zelf gekozen heeft.
+
+## 4. De hoofdflow
+
+1. **Spelregels.** "Zo werkt Mimic": Kies een plek. / Allebei ja? Dan praat je. / Eén kennismaking tegelijk. / Allebei nieuwsgierig? Praat verder. Knop: *Kies je plek*.
+2. **Plek kiezen.** "Waar heb je zin in?" Koffie, Kroeg of Festival, met de drukte-meter per plek. Knop: *Ga naar binnen*.
+3. **Wachten.** Mo legt uit wat er gebeurt. Is er niemand die past, dan zegt Mo dat eerlijk. Pauzeren en vertrekken kan altijd.
+4. **Voorstel.** Eén persoon: voornaam, leeftijd, één recente foto, één gesprekshaakje. Privé ja of nee. Alleen bij twee keer ja opent de kennismaking.
+5. **Kennismaking.** Live tekst in de sfeer van de plek. Geen woordlimiet, duurt zolang beiden willen. Mo roepen, gespreksscore geven, blokkeren en melden zijn altijd bereikbaar.
+6. **Afronden.** Knop *Afronden*. Beiden geven privé aan of ze verder willen.
+7. **Vervolg.** Bij twee keer ja ontstaat vervolgcontact binnen Mimic. Daarna kun je terug naar binnen voor een nieuwe kennismaking.
+
+## 5. Toestanden
+
+**Aanwezigheid** van een gebruiker:
+
+```
+          binnenkomen                      voorstel
+ (buiten) ───────────▶ beschikbaar ───────────────────▶ uitgenodigd
+    ▲                   ▲   │  ▲                           │   │
+    │ vertrekken /      │   │  └── nee / ingetrokken /     │   │ 2× ja
+    │ 15 min afwezig    │   │      verlopen (zei wél ja) ◀─┘   ▼
+    │            hervatten  pauzeren                       in_gesprek
+    │                   │   ▼                                  │
+    └────────────── gepauzeerd ◀───── afronden / blokkade ◀────┘
+                        ▲             (beiden naar pauze)
+                        └──── verlopen zonder antwoord
+```
+
+Na een gesprek staat iedereen op pauze en kiest zelf *Terug naar binnen*. Zo word je niet meteen aan de volgende voorgesteld terwijl je nog over vervolg nadenkt.
+
+**Uitnodiging:** `open` → `geaccepteerd` | `afgewezen` | `verlopen` | `ingetrokken`.
+**Kennismaking:** `actief` → `afgerond` met reden `afgerond` | `afwezig` | `geblokkeerd`.
+**Vervolgkeuze:** `open` → `gestart` | `geen` | `wacht_op_ruimte` (bij 3 vervolgcontacten) | `verlopen` | `niet_mogelijk` (na blokkade).
+**Vervolg:** `actief` → `afgerond`.
+
+## 6. Mo, de wingman
+
+Mo heeft twee taken.
+
+**Gesprek op gang helpen**
+- Beide gesprekspartners kunnen Mo roepen. Mo schuift aan met één luchtig haakje en loopt weg zodra beiden hebben gereageerd.
+- De melding is neutraal: "Mo schuift aan". Niemand ziet wie Mo riep.
+- Maximaal 2 keer per gesprek. Daarna zegt Mo dat het nu aan hen is.
+- Mo komt nooit uit zichzelf, met één uitzondering: een privé gespreksscore onder de 3 (§7).
+- Mo verstuurt **nooit** een bericht namens iemand en verzint **geen** overeenkomsten. Het haakje is letterlijk wat een gebruiker zelf schreef. In de demo zijn de teksten gescript (`moHaakje` in `mo.ts`); later een AI-versie met toestemming.
+
+**Uitleggen**
+- Mo geeft in een praatwolkje kort uitleg over wat er gebeurt en waarom. De teksten staan in `MO_UITLEG` (`mo.ts`): één tegelijk, uitnodiging verlopen, niet beantwoord, afgewezen, niemand beschikbaar, eerst een vervolg afronden, kies vervolg, geen vervolg, keuze verlopen, afwezig vertrokken, Mo is op, geblokkeerd.
+- Kort, vriendelijk, nooit belerend. Elke uitleg kan worden weggeklikt en komt niet steeds terug (dat regelt de interface).
+
+## 7. Gespreksscore
+
+- Tijdens een kennismaking geeft elke deelnemer **privé** een score van 1 tot 5, met het icoon van de plek (pinda's, bonen, bandjes).
+- **Onder de 3 vliegt Mo in**, met dezelfde neutrale melding als bij roepen. De ander kan dus niet afleiden dat er een lage score is gegeven. Het telt mee voor het maximum van 2 Mo-beurten.
+- Een score is **nooit zichtbaar** voor de ander, wordt **nooit** gebruikt voor matching of rangorde, en wordt **nooit** gekoppeld aan iemands profiel. Anders wordt het precies de verborgen populariteitsscore die Mimic niet wil.
+- Opslag: alleen bij de kennismaking, alleen leesbaar voor de eigen gebruiker. Voor de pilot alleen geanonimiseerd geaggregeerd (bijvoorbeeld: hoe vaak vloog Mo in en hielp het).
+
+## 8. Drukte en "weer vrij"
+
+**Drukte-meter.** Laat zien dat het leeft: 0–5 iconen voor hoe druk het binnen is, in totaal en per plek. Exacte aantallen pas vanaf 5 mensen. Nooit wie. Functie: `drukte()` in `drukte.ts`.
+
+**Weer vrij.** Was je met iemand in gesprek, of kreeg je iemand voorgesteld, dan kun je die persoon privé **bewaren**.
+- Alleen als jullie elkaar **wederzijds** hebben bewaard, of vervolgcontact zijn, krijg je een seintje als de ander binnen en weer vrij is. Eenzijdig bewaren levert nooit iets op: geen stalken van iemands aanwezigheid.
+- Wederzijds bewaarde paren gaan voor bij het koppelen en vallen niet onder de afkoeling.
+- Bewaren kan alleen bij iemand met wie je ooit een uitnodiging deelde. Blokkeren wist alle bewaarde relaties tussen twee mensen.
+
+## 9. Vervolgcontact
+
+- Blijft **binnen Mimic**, zodat niemand een telefoonnummer hoeft te delen en blokkeren en melden blijven werken.
+- Maximaal 3 tegelijk. Willen twee mensen verder terwijl één van hen er al 3 heeft, dan zegt Mo: rond er eerst één af. Zodra er ruimte is, start het wachtende vervolg vanzelf (binnen de keuzetermijn).
+- Vervolgcontact mag naast een nieuwe kennismaking bestaan.
+- Wie wil, deelt later zelf een nummer of gebruikersnaam buiten de app. Mimic geeft hooguit een tip (bijvoorbeeld een gebruikersnaam op Signal in plaats van je nummer) en bouwt geen koppeling met WhatsApp, Signal of Telegram.
+
+## 10. Veiligheid, privacy en App Store
+
+- **Blokkeren en melden** zijn altijd direct bereikbaar, ook zonder afscheid. Melden = rapport vastleggen + blokkeren. Een blokkade sluit lopende gesprekken, vervolg en uitnodigingen, en die twee mensen komen elkaar nooit meer tegen.
+- **Gendervelden:** een verplicht maar **privé matchingveld** (wie ben ik, wie wil ik ontmoeten), nooit getoond. Daarnaast een optioneel zichtbaar label en voornaamwoorden. Het matchingveld onthult mogelijk seksuele geaardheid en is een **bijzonder persoonsgegeven (AVG art. 9)**: uitdrukkelijke toestemming, een DPIA vóór de pilot, minimale toegang.
+- **Foto's** privé in opslag, alleen via tijdelijke ondertekende links.
+- **Accountverwijdering** in de app zelf (Apple-eis), plus een moderatieproces voor meldingen.
+- **18+:** leeftijd bij aanmelding, later verificatie. Verificatie met selfie staat op de wensenlijst.
+- **App Store:** Apple wijst dating-apps snel af onder richtlijn **4.3(b)** (verzadigde categorie). De aanvraag moet het verschil laten *zien*: één tegelijk, de dubbele ja, Mo, weglopen zonder ghosten, geen swipes. Lever een video en reviewnotities mee, en zorg dat Richtlijn 1.2 (door gebruikers gemaakte inhoud: filteren, melden, blokkeren, contactgegevens) aantoonbaar werkt.
+
+## 11. Meten in de pilot
+
+Alleen geaggregeerd, nooit de inhoud van gesprekken:
+- gesprekken per beschikbare gebruiker per avond;
+- wachttijd tot het eerste gesprek;
+- aandeel wederzijds gewenst vervolg;
+- hoe vaak Mo werd geroepen of invloog, en of het gesprek daarna doorliep;
+- drukte per avond en per plek.
+
+## 12. Technische opbouw
+
+```
+┌────────────────────────────────────────────────────────────┐
+│  apps/web (Next.js, Vercel)        apps/ios (Expo, later)  │  schermen, geen spelregels
+└───────────────┬───────────────────────────────┬────────────┘
+                │ acties                         │ realtime
+┌───────────────▼───────────────────────────────▼────────────┐
+│  Server: één actie-endpoint (stap 3)                        │
+│  laadt de betrokken rijen → @mimic/motor → schrijft terug   │
+│  in één transactie, met rijvergrendeling                    │
+└───────────────┬─────────────────────────────────────────────┘
+                │
+┌───────────────▼─────────────────────────────────────────────┐
+│  Supabase: Postgres + RLS + Realtime + Storage + Auth       │
+│  databaseconstraints als vangnet voor de harde regels       │
+└─────────────────────────────────────────────────────────────┘
+
+        packages/motor (@mimic/motor): pure TypeScript
+        (wereld, actie, nu) → (nieuwe wereld, gebeurtenissen)
+```
+
+**Principes**
+- **De motor is de bron van de spelregels.** Pure functies, geen netwerk, geen klok (`nu` komt van buiten), geen schermen. Dezelfde code draait in het webprototype, op de server en straks in de iOS-app.
+- **Begrippen gescheiden:** setting (plek), aanwezigheid, uitnodiging, kennismaking, vervolg. Ook in de database.
+- **De motor geeft gebeurtenissen terug** (`Gebeurtenis`, met `voor: [...]`): de interface toont alleen wat voor die gebruiker bedoeld is. Zo blijft privé ook echt privé.
+- **Tijd** wordt bij elke actie en bij een periodieke `tik` verwerkt (verlopen uitnodigingen, afwezigheid, keuzetermijnen). Op de server: een cron of geplande functie die elke 15 seconden tikt.
+- **Dubbele borging van harde regels:** de motor weigert, en de database maakt het onmogelijk (zie §13).
+- De hoofdflow is te testen **zonder API-sleutels**: het webprototype draait in stap 2 volledig op de motor in de browser.
+
+**Stack**
+- Ontwikkeling met Claude; versiebeheer op GitHub; webprototype op Vercel; backend op Supabase.
+- **Accounts gedeeld met Monument Paspoort, projecten gescheiden:**
+  - GitHub: privérepository `DMM-ops/mimic` naast `monument-paspoort`.
+  - Vercel: eigen project `mimic` in het bestaande (Pro-)team (stap 2).
+  - Supabase: **eigen organisatie "Mimic"** onder dezelfde login (stap 3). Gratis abonnement tijdens de bouw, Pro bij de pilot. Zo kan niemand uit de MP-organisatie bij de Mimic-database met het privé matchingveld, en blijven beide producten los over te dragen. Regio in de EU (Frankfurt of Amsterdam).
+  - Eigen sleutels en eigen data; niets gedeeld met Monument Paspoort.
+- TypeScript overal, `strict`. Tests met Vitest.
+- Bevoorrechte sleutels (`service_role`) uitsluitend op de server, nooit in de client of in de repository.
+
+## 13. Datamodel (stap 3, Supabase)
+
+| Tabel | Inhoud | Belangrijkste borging |
+|---|---|---|
+| `profielen` | voornaam, leeftijd, foto-pad, optioneel label en voornaamwoorden, haakjes | gebruiker leest eigen profiel volledig; anderen alleen wat in een voorstel nodig is |
+| `profiel_prive` | matchinggeslacht, zoekt, leeftijdsgrenzen, regio, max. afstand | **alleen eigen rij leesbaar**; matching via SECURITY DEFINER-functie |
+| `aanwezigheid` | plek, status, wacht_sinds, laatst_gezien | één rij per gebruiker (PK) |
+| `uitnodigingen` + `uitnodiging_antwoorden` | paar, verloopt_op, status; antwoord per deelnemer | partial unique index: max. 1 `open` per gebruiker |
+| `kennismakingen` + `kennismaking_deelnemers` | plek, status, reden, Mo-beurten | **partial unique index op (gebruiker) waar status = 'actief'**: twee actieve kennismakingen kan de database niet opslaan |
+| `berichten` | kennismaking, van (gebruiker of Mo), tekst | alleen leesbaar voor de twee deelnemers |
+| `kennismaking_scores` | kennismaking, gebruiker, waarde | **alleen de eigen rij leesbaar**, nooit in joins voor matching |
+| `vervolg_keuzes` | kennismaking, gebruiker, ja/nee | alleen eigen keuze leesbaar |
+| `vervolgen` + `vervolg_berichten` | paar, status | max. 3 actief per gebruiker, gecontroleerd in de transactie |
+| `bewaard` | door, wie | alleen eigen rijen leesbaar |
+| `blokkades`, `rapporten` | door, wie, reden | blokkade leesbaar voor degene die blokkeerde; rapporten alleen voor moderatie |
+| `afkoelingen` | paar, tot | alleen server |
+
+**Bindende regels voor de backend** (lessen uit eerdere projecten):
+- In een RLS-policy **nooit** direct uit een andere RLS-beveiligde tabel lezen; altijd via een `SECURITY DEFINER`-functie.
+- Volgorde van migraties: tabellen → functies → policies → seeds. Migraties zijn idempotent.
+- Storage altijd via `createSignedUrl()`, nooit `getPublicUrl()`.
+- Gelijktijdige acties (twee keer ja op hetzelfde moment, of twee uitnodigingen tegelijk) worden op de server afgehandeld in één transactie met `SELECT … FOR UPDATE` op de aanwezigheidsrijen van beide gebruikers. Daarachter staan de unieke indexen als vangnet.
+- Test met twee testaccounts dat niemand gesprekken, foto's, scores of privévoorkeuren buiten de eigen toegang kan lezen.
+
+## 14. Repository
+
+```
+mimic/
+├── CLAUDE.md                ← korte sessiestart voor Claude
+├── ARCHITECTUUR.md          ← dit document (sessiestart)
+├── README.md                ← starten, testen
+├── package.json             ← npm workspaces, scripts: test, typecheck
+├── tsconfig.json
+├── packages/
+│   └── motor/               ← @mimic/motor: spelregels (stap 1, klaar)
+│       ├── src/
+│       │   ├── constanten.ts      alle getallen uit §3
+│       │   ├── types.ts           begrippen, acties, gebeurtenissen, fouten
+│       │   ├── motor.ts           voerUit(): de spelregels
+│       │   ├── matching.ts        wederzijds passen, blokkades, afkoeling
+│       │   ├── mo.ts              Mo-teksten en gescripte haakjes
+│       │   ├── drukte.ts          drukte-meter
+│       │   ├── invarianten.ts     regels die altijd waar moeten zijn
+│       │   ├── demo-profielen.ts  fictieve gebruikers (Utrecht)
+│       │   └── index.ts
+│       └── test/                  scenario's + simulatie met 20.000 acties
+├── apps/
+│   ├── web/                 ← stap 2: Next.js-prototype met demopaneel
+│   └── ios/                 ← stap 5: Expo / React Native
+└── supabase/                ← stap 3: migraties, policies, functies
+```
+
+## 15. Werkwijze
+
+- **Versiestempels** volgens het patroon `<onderdeel>-<dag><maand>-<letter>`, bijvoorbeeld `motor-5dec-A`, `web-12dec-B`. Bij elke oplevering bijwerken. Werkt iets niet, vraag eerst naar het versienummer.
+- **Elke oplevering:** `npm test` en `npm run typecheck` groen. Nieuwe spelregel = nieuwe test.
+- **Wensenlijst** met nummers `M-nn` (zie §17).
+- Alle productteksten in het Nederlands.
+
+## 16. Realisatie in stappen
+
+| Stap | Inhoud | Klaar als |
+|---|---|---|
+| **1. Motor** ✅ | `@mimic/motor` met alle spelregels uit §3–§9, demo-profielen, scenario-tests en een simulatie die de invarianten bewaakt | `npm test` groen (30 tests) |
+| **2. Webprototype** | Next.js op Vercel, alle schermen uit §4 met Mo, drukte en score. Draait volledig op de motor in de browser, zonder sleutels. **Demopaneel** om de andere persoon te besturen (ja/nee, reageren, stil worden, verbinding weg, tijd vooruit) | alle toestanden uit §5 doorlopen op een telefoon |
+| **3. Supabase** | auth, tabellen en RLS uit §13, actie-endpoint dat de motor op de server draait, realtime chat en aanwezigheid, private foto-opslag, geplande tik | twee echte accounts in twee browsers; RLS-tests groen |
+| **4. Klaar voor pilot** | melden/moderatie, accountverwijdering, privacyverklaring, DPIA, 18+-controle, Mo door illustrator | checklist §10 afgevinkt |
+| **5. iOS** | Expo/React Native met dezelfde motor en backend, TestFlight, App Review met 4.3(b)-onderbouwing | goedgekeurd in de App Store |
+| **6. Pilot Utrecht** | vaste avonden, meten volgens §11 | |
+
+## 17. Wensenlijst (na de demo)
+
+| Nr | Wens |
+|---|---|
+| M-01 | **Tweede foto** bij wederzijdse nieuwsgierigheid, vooraf goedgekeurd. Geen punten of berichtentellers |
+| M-02 | **Slimme Mo**: AI-haakje uit door gebruikers gekozen haakjes of de gedeelde setting, met toestemming; privé om een nieuw haakje vragen |
+| M-03 | **Een verhaal één keer vertellen**: onderwerpen en anekdotes opslaan, per kennismaking zelf kiezen wat je toont |
+| M-04 | **Meer keuze en vervolg**: privé meerdere likes zonder wachtrij; samen een plek kiezen; wederzijds "Ik zou wel koffie willen drinken"; bij stilgevallen vervolg hoogstens één optionele uitnodiging |
+| M-05 | **Vertrouwen**: verificatie met selfie, uitleg van het vinkje, privé melden van persoonsverwisseling. Datekwaliteit gescheiden van echtheid |
+| M-06 | **Presentatie**: optionele begroeting van 5 seconden of een gestileerde avatar, alleen als iemand daar bewust voor kiest |
+| M-07 | **Drukte-meter verfijnen**: drempels per avond, "het wordt drukker"-moment, verwachte drukte op pilotavonden |
+| M-08 | **Partnerlocaties** als dateplek (verdienmodel), buiten het gesprek |
+
+## 18. Open punten
+
+1. **Beeldmerk/app-icoon** kiezen (Mo als icoon of twee vleugels).
+2. **Merkcheck "Mimic"** bij BOIP en EUIPO (klassen 9, 42 en 45) vóór de lancering; domein en App Store-naam vastleggen.
+3. **Mo laten natekenen** door een illustrator als vaste set houdingen; neutraal glas in de Kroeg.
+4. **Drukte-drempels** afstemmen op het verwachte aantal pilotgebruikers.
+5. **DPIA en privacyverklaring** voor het matchingveld (§10).
+
+## 19. Beslislog
+
+| Datum | Besluit |
+|---|---|
+| 5 dec 2026 | Eén kennismaking tegelijk; dubbele ja; uitnodiging vervalt na 2 minuten |
+| 5 dec 2026 | Weglopen kan altijd meteen (zoals in een kroeg); afwezig > 15 min sluit neutraal af |
+| 5 dec 2026 | Plek is alleen sfeer; één gezamenlijke groep |
+| 5 dec 2026 | Vervolgcontact binnen Mimic, max. 3; eerst één afronden voor een vierde |
+| 5 dec 2026 | Privé matchingveld + optioneel zichtbaar genderlabel |
+| 5 dec 2026 | Naam blijft Mimic; wingman is Mo de spotlijster, onzijdig, outfit per plek |
+| 5 dec 2026 | Mo legt keuzes uit in een praatwolkje |
+| 5 dec 2026 | Drukte-meter met iconen per plek; "weer vrij" alleen bij wederzijds bewaard of vervolgcontact |
+| 5 dec 2026 | Privé gespreksscore 1–5; onder de 3 vliegt Mo in; nooit zichtbaar of gebruikt voor matching |
+| 5 dec 2026 | Stap 1 opgeleverd: `@mimic/motor` (`motor-5dec-A`) |
+| 5 dec 2026 | Bestaande GitHub- en Vercel-accounts van MP, eigen projecten; Supabase in een eigen organisatie |

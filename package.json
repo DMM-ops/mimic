@@ -1,0 +1,16 @@
+{
+  "name": "mimic",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Mimic: online ontmoeten, zoals in het echte leven",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
