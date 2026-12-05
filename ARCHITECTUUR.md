@@ -9,9 +9,10 @@
 | Product | Mimic: datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst |
 | Pay-off | **Online ontmoeten - zoals in het echte leven** |
 | Eigenaar | Gerjon (Triore) |
-| Documentversie | `arch-5dec-B` |
+| Documentversie | `arch-5dec-C` |
 | Motorversie | `motor-5dec-A` (zie `MOTOR_VERSIE`) |
-| Status | Stap 1 (motor) klaar. Volgende: stap 2, het webprototype |
+| Webversie | `web-5dec-A` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
+| Status | Stap 1 (motor) en stap 2 (webprototype) klaar. Volgende: stap 3, Supabase |
 
 ---
 
@@ -245,10 +246,25 @@ mimic/
 │       │   └── index.ts
 │       └── test/                  scenario's + simulatie met 20.000 acties
 ├── apps/
-│   ├── web/                 ← stap 2: Next.js-prototype met demopaneel
+│   ├── web/                 ← stap 2: Next.js-prototype met demopaneel (klaar)
+│   │   ├── app/                   layout, pagina, stijl, app-icoon
+│   │   ├── components/            schermen, chat, demopaneel
+│   │   ├── lib/demo.ts            motor in de browser + fictieve gebruikers
+│   │   └── public/mo/             Mo per plek, iconen (uit de aangeleverde Mo-beelden)
 │   └── ios/                 ← stap 5: Expo / React Native
 └── supabase/                ← stap 3: migraties, policies, functies
 ```
+
+## 14a. Webprototype (stap 2)
+
+- **Wat het is:** de complete hoofdflow uit §4 als mobiele webapp. De motor draait in de browser; er is geen server, geen account en geen sleutel nodig.
+- **Jij bent Sanne.** De andere mensen zijn fictief en reageren vanzelf: na binnenkomen komt Daan na een paar seconden binnen, later Youssef en Bram. Lotte, Eva, Noor en Sam zijn al binnen, zodat de drukte-meter leeft.
+- **Demopaneel** (blauwe tab rechts): speel de ander (ja/nee, bericht, Mo roepen, afronden, blokkeren, verbinding weg), zet de tijd vooruit (+1 min, +2 min, +15 min, +1 dag), laat mensen binnenkomen of gaan, zet automatisch reageren uit, en lees het logboek. Met "Demo opnieuw" begin je schoon.
+- **Opslag:** alleen in deze browsertab (sessionStorage). Vernieuwen houdt je stand vast; een nieuwe tab begint opnieuw.
+- **Nog fictief:** profielfoto's (initialen op een warme kleur), plekfoto's (sfeerkleuren in plaats van fotografie), het beeldmerk (Mo's hoofd als tijdelijk icoon) en Mo's teksten (gescript).
+- **Geen spelregels in de webapp.** De demo-laag doet alleen simulatie; elke beslissing komt uit `@mimic/motor`.
+
+**Vercel koppelen** (eenmalig): *Add New → Project → DMM-ops/mimic*. Zet **Root Directory** op `apps/web`; Vercel herkent Next.js en de npm-workspace zelf. Geen omgevingsvariabelen nodig. Elke push naar een branch krijgt een eigen voorbeeldlink; `main` is de vaste link.
 
 ## 15. Werkwijze
 
@@ -262,7 +278,7 @@ mimic/
 | Stap | Inhoud | Klaar als |
 |---|---|---|
 | **1. Motor** ✅ | `@mimic/motor` met alle spelregels uit §3–§9, demo-profielen, scenario-tests en een simulatie die de invarianten bewaakt | `npm test` groen (30 tests) |
-| **2. Webprototype** | Next.js op Vercel, alle schermen uit §4 met Mo, drukte en score. Draait volledig op de motor in de browser, zonder sleutels. **Demopaneel** om de andere persoon te besturen (ja/nee, reageren, stil worden, verbinding weg, tijd vooruit) | alle toestanden uit §5 doorlopen op een telefoon |
+| **2. Webprototype** ✅ | Next.js op Vercel, alle schermen uit §4 met Mo, drukte en score. Draait volledig op de motor in de browser, zonder sleutels. **Demopaneel** om de andere persoon te besturen (ja/nee, reageren, stil worden, verbinding weg, tijd vooruit) | alle toestanden uit §5 doorlopen op een telefoon |
 | **3. Supabase** | auth, tabellen en RLS uit §13, actie-endpoint dat de motor op de server draait, realtime chat en aanwezigheid, private foto-opslag, geplande tik | twee echte accounts in twee browsers; RLS-tests groen |
 | **4. Klaar voor pilot** | melden/moderatie, accountverwijdering, privacyverklaring, DPIA, 18+-controle, Mo door illustrator | checklist §10 afgevinkt |
 | **5. iOS** | Expo/React Native met dezelfde motor en backend, TestFlight, App Review met 4.3(b)-onderbouwing | goedgekeurd in de App Store |
@@ -304,3 +320,4 @@ mimic/
 | 5 dec 2026 | Privé gespreksscore 1–5; onder de 3 vliegt Mo in; nooit zichtbaar of gebruikt voor matching |
 | 5 dec 2026 | Stap 1 opgeleverd: `@mimic/motor` (`motor-5dec-A`) |
 | 5 dec 2026 | Bestaande GitHub- en Vercel-accounts van MP, eigen projecten; Supabase in een eigen organisatie |
+| 5 dec 2026 | Stap 2 opgeleverd: webprototype (`web-5dec-A`) met demopaneel; na een gesprek sta je op pauze en kies je zelf Terug naar binnen |

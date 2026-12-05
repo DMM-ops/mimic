@@ -13,7 +13,8 @@ Vereist: Node.js 20 of nieuwer.
 ```bash
 npm install
 npm test           # alle tests van de motor
-npm run typecheck  # TypeScript-controle
+npm run typecheck  # TypeScript-controle (motor en web)
+npm run dev        # webprototype op http://localhost:3000
 ```
 
 ## Wat er nu is
@@ -21,7 +22,7 @@ npm run typecheck  # TypeScript-controle
 | Onderdeel | Map | Status |
 |---|---|---|
 | Motor met alle spelregels | `packages/motor` | ✅ `motor-5dec-A` |
-| Webprototype | `apps/web` | stap 2 |
+| Webprototype met demopaneel | `apps/web` | ✅ `web-5dec-A` |
 | Backend (Supabase) | `supabase` | stap 3 |
 | iPhone-app (Expo) | `apps/ios` | stap 5 |
 
