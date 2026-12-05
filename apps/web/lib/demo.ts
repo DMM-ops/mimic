@@ -19,7 +19,7 @@ import {
  * (klok, hartslag, fictieve gebruikers die reageren) en wat de interface moet onthouden.
  */
 
-export const WEB_VERSIE = 'web-5dec-A';
+export const WEB_VERSIE = 'web-5dec-B';
 export const JIJ: GebruikerId = 'jij';
 
 const HARTSLAG_MS = 20_000;
@@ -72,6 +72,9 @@ export interface DemoStaat {
   /** Wat de ander antwoordt als het om jou gaat. */
   anderZegtJa: boolean;
   anderWilVervolg: boolean;
+  /** Voorbij het beginscherm. */
+  gestart: boolean;
+  /** 'Zo werkt Mimic' weggeklikt. */
   regelsGezien: boolean;
   moMeldingen: MoMelding[];
   eenmaligGezien: MoUitleg[];
@@ -98,6 +101,7 @@ function beginStaat(): DemoStaat {
     auto: true,
     anderZegtJa: true,
     anderWilVervolg: true,
+    gestart: false,
     regelsGezien: false,
     moMeldingen: [],
     eenmaligGezien: [],
@@ -431,7 +435,7 @@ export class Demo {
     this.verwerk(alle);
   }
 
-  zetInstelling(w: Partial<Pick<DemoStaat, 'auto' | 'anderZegtJa' | 'anderWilVervolg' | 'regelsGezien'>>) {
+  zetInstelling(w: Partial<Pick<DemoStaat, 'auto' | 'anderZegtJa' | 'anderWilVervolg' | 'regelsGezien' | 'gestart'>>) {
     this.zet(w);
   }
 

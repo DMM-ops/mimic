@@ -11,7 +11,7 @@
 | Eigenaar | Gerjon (Triore) |
 | Documentversie | `arch-5dec-C` |
 | Motorversie | `motor-5dec-A` (zie `MOTOR_VERSIE`) |
-| Webversie | `web-5dec-A` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
+| Webversie | `web-5dec-B` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
 | Status | Stap 1 (motor) en stap 2 (webprototype) klaar. Volgende: stap 3, Supabase |
 
 ---
@@ -71,7 +71,8 @@ Verder:
 
 ## 4. De hoofdflow
 
-1. **Spelregels.** "Zo werkt Mimic": Kies een plek. / Allebei ja? Dan praat je. / Eén kennismaking tegelijk. / Allebei nieuwsgierig? Praat verder. Knop: *Kies je plek*.
+0. **Beginscherm.** Mo, woordmerk **mimic**, pay-off en de drie sferen (Koffie, Kroeg, Festival). Knop: *Ga naar binnen*.
+1. **Zo werkt Mimic** (wegklikbaar blad, later terug te halen). "Mimic maakt van online daten een live ontmoeting." Kies een plek: koffietent, kroeg of festival. / Wij stellen je één voor één voor aan je likes. / Bij interesse begint jullie ontmoeting. / Je praat alleen met je match. / Leuk gesprek? Tijd voor een vervolgstap. / Stroperig gesprek? Schakel de hulp in van Mo!
 2. **Plek kiezen.** "Waar heb je zin in?" Koffie, Kroeg of Festival, met de drukte-meter per plek. Knop: *Ga naar binnen*.
 3. **Wachten.** Mo legt uit wat er gebeurt. Is er niemand die past, dan zegt Mo dat eerlijk. Pauzeren en vertrekken kan altijd.
 4. **Voorstel.** Eén persoon: voornaam, leeftijd, één recente foto, één gesprekshaakje. Privé ja of nee. Alleen bij twee keer ja opent de kennismaking.
@@ -261,7 +262,7 @@ mimic/
 - **Jij bent Sanne.** De andere mensen zijn fictief en reageren vanzelf: na binnenkomen komt Daan na een paar seconden binnen, later Youssef en Bram. Lotte, Eva, Noor en Sam zijn al binnen, zodat de drukte-meter leeft.
 - **Demopaneel** (blauwe tab rechts): speel de ander (ja/nee, bericht, Mo roepen, afronden, blokkeren, verbinding weg), zet de tijd vooruit (+1 min, +2 min, +15 min, +1 dag), laat mensen binnenkomen of gaan, zet automatisch reageren uit, en lees het logboek. Met "Demo opnieuw" begin je schoon.
 - **Opslag:** alleen in deze browsertab (sessionStorage). Vernieuwen houdt je stand vast; een nieuwe tab begint opnieuw.
-- **Nog fictief:** profielfoto's (initialen op een warme kleur), plekfoto's (sfeerkleuren in plaats van fotografie), het beeldmerk (Mo's hoofd als tijdelijk icoon) en Mo's teksten (gescript).
+- **Nog fictief:** profielfoto's (initialen op een warme kleur), plekfoto's (uitsneden uit het eerste ontwerpbeeld, lage resolutie), het beeldmerk (Mo's hoofd als tijdelijk icoon) en Mo's teksten (gescript).
 - **Geen spelregels in de webapp.** De demo-laag doet alleen simulatie; elke beslissing komt uit `@mimic/motor`.
 
 **Vercel koppelen** (eenmalig): *Add New → Project → DMM-ops/mimic*. Zet **Root Directory** op `apps/web`; Vercel herkent Next.js en de npm-workspace zelf. Geen omgevingsvariabelen nodig. Elke push naar een branch krijgt een eigen voorbeeldlink; `main` is de vaste link.
@@ -304,6 +305,7 @@ mimic/
 3. **Mo laten natekenen** door een illustrator als vaste set houdingen; neutraal glas in de Kroeg.
 4. **Drukte-drempels** afstemmen op het verwachte aantal pilotgebruikers.
 5. **DPIA en privacyverklaring** voor het matchingveld (§10).
+6. **Avondconcept in onderzoek:** plekken met vaste openingstijden (kroeg 's avonds, koffietent overdag, festival in het weekend), vooraf liken, en een maximum aantal mensen per avond. Vervangt mogelijk "één groep, altijd open". De tekst in *Zo werkt Mimic* verwijst al naar likes.
 
 ## 19. Beslislog
 

@@ -12,32 +12,69 @@ interface Props {
   staat: DemoStaat;
 }
 
-/* ---------------- 1. Spelregels ---------------- */
+/* ---------------- 0. Beginscherm ---------------- */
 
-export function Spelregels({ demo }: Props) {
-  const regels = ['Kies een plek.', 'Allebei ja? Dan praat je.', 'Eén kennismaking tegelijk.', 'Allebei nieuwsgierig? Praat verder.'];
+export function Beginscherm({ demo }: Props) {
   return (
-    <main className="scherm sfeer-kroeg">
-      <Woordmerk />
-      <div className="hero-mo">
-        <img src="/mo/kroeg.png" alt="Mo de spotlijster, de wingman van Mimic" />
-      </div>
-      <div>
-        <h1 className="titel">Zo werkt Mimic</h1>
+    <main className="begin">
+      <div className="merk">
+        <img src="/mo/hoofd.png" alt="" />
+        <h1 className="woord">mimic</h1>
         <p className="payoff">Online ontmoeten - zoals in het echte leven</p>
       </div>
-      <ol className="regels">
-        {regels.map((r, i) => (
-          <li key={r}>
-            <span className="nr" aria-hidden="true">{i + 1}</span>
-            {r}
-          </li>
-        ))}
-      </ol>
-      <button className="knop knop-primair knop-blok" onClick={() => demo.zetInstelling({ regelsGezien: true })}>
-        Kies je plek
+      <div className="tegels" aria-label="Drie plekken: Koffie, Kroeg en Festival">
+        <img src="/plekken/tegel-koffie.jpg" alt="Koffie" />
+        <img src="/plekken/tegel-kroeg.jpg" alt="Kroeg" />
+        <img src="/plekken/tegel-festival.jpg" alt="Festival" />
+      </div>
+      <button className="knop knop-primair knop-blok" onClick={() => demo.zetInstelling({ gestart: true })}>
+        Ga naar binnen
       </button>
     </main>
+  );
+}
+
+/* ---------------- 1. Zo werkt Mimic (wegklikbaar) ---------------- */
+
+const UITLEG = [
+  'Kies een plek: koffietent, kroeg of festival.',
+  'Wij stellen je één voor één voor aan je likes.',
+  'Bij interesse begint jullie ontmoeting.',
+  'Je praat alleen met je match.',
+  'Leuk gesprek? Tijd voor een vervolgstap.',
+  'Stroperig gesprek? Schakel de hulp in van Mo!',
+];
+
+export function ZoWerktMimic({ demo }: Props) {
+  const sluit = () => demo.zetInstelling({ regelsGezien: true });
+  return (
+    <div className="blad-achter" onClick={sluit}>
+      <section className="blad" role="dialog" aria-modal="true" aria-labelledby="zo-werkt" onClick={(e) => e.stopPropagation()}>
+        <span className="greep" aria-hidden="true" />
+        <div className="kop">
+          <h2 id="zo-werkt" className="titel-klein">Zo werkt Mimic</h2>
+          <button className="ikoonknop" onClick={sluit} aria-label="Sluiten">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <p className="tekst" style={{ fontFamily: 'var(--serif)', fontSize: 20, color: 'var(--creme)' }}>
+          Mimic maakt van online daten een live ontmoeting.
+        </p>
+        <ol className="uitleg">
+          {UITLEG.map((r, i) => (
+            <li key={r}>
+              <span className="stip" aria-hidden="true">{i + 1}</span>
+              {r}
+            </li>
+          ))}
+        </ol>
+        <button className="knop knop-primair knop-blok" onClick={sluit} autoFocus>
+          Begrepen
+        </button>
+      </section>
+    </div>
   );
 }
 
@@ -51,14 +88,16 @@ export function PlekKiezen({ demo, staat }: Props) {
       <div className="kop">
         <Woordmerk klein />
         <button className="knop-tekst knop" onClick={() => demo.zetInstelling({ regelsGezien: false })}>
-          Spelregels
+          Zo werkt Mimic
         </button>
       </div>
       <div>
         <h1 className="titel">Waar heb je zin in?</h1>
-        <p className="klein" style={{ marginTop: 8 }}>
-          {d.binnen !== undefined ? `Nu ${d.binnen} mensen binnen, ${d.inGesprek} in gesprek.` : 'Iedereen die binnen is, zit in één groep. De plek bepaalt de sfeer.'}
-        </p>
+        {d.binnen !== undefined && (
+          <p className="klein" style={{ marginTop: 8 }}>
+            Nu {d.binnen} mensen binnen, {d.inGesprek} in gesprek.
+          </p>
+        )}
       </div>
       <div role="group" aria-label="Kies een plek" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {PLEK_VOLGORDE.map((id) => {

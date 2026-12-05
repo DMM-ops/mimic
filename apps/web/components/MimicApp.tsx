@@ -7,7 +7,7 @@ import { useDemo } from '@/lib/useDemo';
 import { Kennismakingchat, Vervolgchat } from './Chat';
 import { DemoPaneel } from './DemoPaneel';
 import { Avatar, MoWolk } from './onderdelen';
-import { Afronding, Binnen, PlekKiezen, Spelregels, Voorstel } from './Schermen';
+import { Afronding, Beginscherm, Binnen, PlekKiezen, Voorstel, ZoWerktMimic } from './Schermen';
 
 type Tab = 'binnen' | 'contacten';
 
@@ -48,8 +48,8 @@ export default function MimicApp() {
 
   let inhoud: React.ReactNode;
   let toonNav = true;
-  if (!staat.regelsGezien) {
-    inhoud = <Spelregels demo={demo} staat={staat} />;
+  if (!staat.gestart) {
+    inhoud = <Beginscherm demo={demo} staat={staat} />;
     toonNav = false;
   } else if (tab === 'contacten') {
     inhoud =
@@ -113,7 +113,7 @@ export default function MimicApp() {
       )}
 
       <div className="toasts" aria-live="polite">
-        {moMelding && staat.regelsGezien && (
+        {moMelding && staat.gestart && staat.regelsGezien && (
           <MoWolk sleutel={moMelding.sleutel} onSluit={() => demo.sluitMoMelding(moMelding.id)} />
         )}
         {staat.fout && (
@@ -130,6 +130,8 @@ export default function MimicApp() {
           </div>
         ))}
       </div>
+
+      {staat.gestart && !staat.regelsGezien && <ZoWerktMimic demo={demo} staat={staat} />}
 
       {!paneel && (
         <button className="demo-knop" onClick={() => zetPaneel(true)} aria-expanded={false}>

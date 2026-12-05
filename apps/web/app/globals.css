@@ -32,6 +32,7 @@ img { display: block; max-width: 100%; }
 }
 @media (min-width: 520px) {
   body { padding: 24px 0; }
+  .begin { height: calc(100dvh - 48px); max-height: calc(100dvh - 48px); }
   .app { min-height: calc(100dvh - 48px); border-radius: 36px; box-shadow: 0 0 0 10px #000, 0 30px 80px rgba(0,0,0,.6); }
 }
 .scherm { flex: 1; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 18px; position: relative; z-index: 1; overflow-y: auto; }
@@ -73,9 +74,12 @@ img { display: block; max-width: 100%; }
 .hero-mo img { height: 190px; width: auto; filter: drop-shadow(0 12px 30px rgba(0,0,0,.45)); }
 
 /* ---------- plekken ---------- */
-.sfeer-koffie { background: radial-gradient(120% 70% at 80% 0%, rgba(224,160,90,.35), transparent 60%), radial-gradient(80% 50% at 10% 100%, rgba(140,90,50,.35), transparent 70%), linear-gradient(170deg, #4a2f1f, #20140e 70%); }
-.sfeer-kroeg { background: radial-gradient(60% 40% at 25% 10%, rgba(255,170,70,.35), transparent 70%), radial-gradient(50% 35% at 85% 20%, rgba(255,150,60,.25), transparent 70%), radial-gradient(90% 60% at 50% 110%, rgba(120,50,20,.5), transparent 70%), linear-gradient(180deg, #3a2014, #150c08 75%); }
-.sfeer-festival { background: radial-gradient(4px 4px at 12% 18%, #ffd27a, transparent 60%), radial-gradient(4px 4px at 28% 12%, #ffb15c, transparent 60%), radial-gradient(4px 4px at 45% 20%, #ffd27a, transparent 60%), radial-gradient(4px 4px at 62% 11%, #ffc46a, transparent 60%), radial-gradient(4px 4px at 80% 19%, #ffd27a, transparent 60%), radial-gradient(4px 4px at 93% 13%, #ffb15c, transparent 60%), radial-gradient(70% 40% at 50% 0%, rgba(255,140,80,.35), transparent 70%), linear-gradient(180deg, #3c2747, #1c1224 70%); }
+.sfeer-koffie { background: linear-gradient(180deg, rgba(20,12,9,.62), rgba(20,12,9,.93) 62%), url(/plekken/sfeer-koffie.jpg) center top / cover no-repeat, #20140e; }
+.sfeer-kroeg { background: linear-gradient(180deg, rgba(20,12,9,.58), rgba(20,12,9,.93) 62%), url(/plekken/sfeer-kroeg.jpg) center top / cover no-repeat, #150c08; }
+.sfeer-festival { background: linear-gradient(180deg, rgba(28,18,36,.55), rgba(20,12,9,.93) 62%), url(/plekken/sfeer-festival.jpg) center top / cover no-repeat, #1c1224; }
+.chat.sfeer-kroeg { background: url(/plekken/sfeer-kroeg-chat.jpg) center / cover no-repeat, #150c08; }
+.chat.sfeer-koffie { background: url(/plekken/sfeer-koffie.jpg) center / cover no-repeat, #20140e; }
+.chat.sfeer-festival { background: url(/plekken/sfeer-festival.jpg) center / cover no-repeat, #1c1224; }
 .plekkaart {
   position: relative; border: 0; width: 100%; text-align: left; cursor: pointer; border-radius: var(--radius);
   min-height: 132px; padding: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
@@ -86,7 +90,10 @@ img { display: block; max-width: 100%; }
 .plekkaart .zin { color: var(--creme-zacht); font-size: 14px; margin-top: 6px; }
 .plekkaart .vink { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%; background: var(--oranje); display: grid; place-items: center; }
 .plekkaart .mo-mini { height: 96px; width: auto; margin: -8px -4px -18px 0; }
-.sfeer-dempt::after { content: ''; position: absolute; inset: 0; background: rgba(15,9,7,.55); pointer-events: none; }
+.sfeer-dempt::after { content: ''; position: absolute; inset: 0; background: rgba(15,9,7,.62); backdrop-filter: blur(3px); pointer-events: none; }
+.plekkaart.sfeer-koffie { background: linear-gradient(90deg, rgba(20,12,9,.92), rgba(20,12,9,.55) 55%, rgba(20,12,9,.1)), url(/plekken/sfeer-koffie.jpg) right center / cover no-repeat; }
+.plekkaart.sfeer-kroeg { background: linear-gradient(90deg, rgba(20,12,9,.92), rgba(20,12,9,.55) 55%, rgba(20,12,9,.1)), url(/plekken/sfeer-kroeg.jpg) right center / cover no-repeat; }
+.plekkaart.sfeer-festival { background: linear-gradient(90deg, rgba(20,12,9,.92), rgba(20,12,9,.55) 55%, rgba(20,12,9,.1)), url(/plekken/sfeer-festival.jpg) right center / cover no-repeat; }
 .achtergrond { position: absolute; inset: 0; z-index: 0; }
 
 /* ---------- iconenrij (drukte, score) ---------- */
@@ -187,3 +194,21 @@ img { display: block; max-width: 100%; }
 .demo-paneel label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
 .demo-paneel .log { font-family: ui-monospace, monospace; font-size: 12px; color: #9fc0d6; background: #0b1720; border-radius: 10px; padding: 8px; max-height: 160px; overflow-y: auto; }
 .demo-paneel .mensen { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
+
+/* ---------- beginscherm ---------- */
+.begin { flex: 1; height: 100dvh; max-height: 100dvh; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px 22px; background: radial-gradient(90% 40% at 50% 0%, rgba(196,88,31,.22), transparent 70%), var(--espresso-1); }
+.begin .merk { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.begin .merk img { width: 72px; height: auto; filter: drop-shadow(0 10px 24px rgba(0,0,0,.5)); }
+.begin .merk .woord { font-family: var(--serif); font-size: 46px; font-weight: 500; line-height: 1; letter-spacing: .5px; margin: 0; }
+.tegels { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+.tegels img { flex: 1 1 0; min-height: 0; width: 100%; max-height: 190px; object-fit: cover; object-position: left center; border-radius: 18px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+
+/* ---------- zo werkt Mimic (wegklikbaar) ---------- */
+.blad-achter { position: fixed; inset: 0; z-index: 45; background: rgba(8,5,4,.7); display: flex; align-items: flex-end; justify-content: center; }
+.blad { width: min(430px, 100vw); max-height: 92dvh; overflow-y: auto; background: var(--espresso-1); border-radius: 26px 26px 0 0; padding: 22px 20px 26px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -20px 60px rgba(0,0,0,.6); }
+@media (min-width: 520px) { .blad-achter { align-items: center; } .blad { border-radius: 26px; } }
+.blad .greep { width: 42px; height: 5px; border-radius: 3px; background: var(--espresso-4); align-self: center; }
+.uitleg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.uitleg li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--espresso-3); font-size: 16px; line-height: 1.4; }
+.uitleg li:last-child { border-bottom: 0; }
+.uitleg .stip { flex: 0 0 26px; height: 26px; border-radius: 8px; background: var(--espresso-3); color: var(--oranje-licht); font-weight: 700; font-size: 13px; display: grid; place-items: center; margin-top: 1px; }
