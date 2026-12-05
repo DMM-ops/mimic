@@ -2,6 +2,7 @@
 
 import {
   HERINNERING_DAG_MS,
+  bezettePlaatsen,
   isToegelaten,
   MAX_LIKES_PER_AVOND,
   aanmeldingVan,
@@ -32,7 +33,9 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
   const d = drukte(w, avond.id);
   const gasten = aanm ? gastenlijst(w, avond.id, JIJ) : [];
   const mijnLikes = likesVan(w, avond.id, JIJ);
-  const groepen = avond.groepen.map((g) => `${g.plaatsen} ${g.geslacht === 'vrouw' ? 'vrouwen' : g.geslacht === 'man' ? 'mannen' : 'gasten'}`).join(', ');
+  const bezet = avond.groepen
+    .map((g) => `${bezettePlaatsen(w, avond, g)} ${g.geslacht === 'vrouw' ? 'vrouwen' : g.geslacht === 'man' ? 'mannen' : 'gasten'}`)
+    .join(', ');
 
   return (
     <main className={`scherm sfeer-${avond.plek}`}>
@@ -63,7 +66,7 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
           <Iconen plek={avond.plek} waarde={open ? d.niveau : Math.ceil(((d.aangemeld ?? 0) / (d.plaatsen ?? 1)) * 5)} groot label={open ? 'Drukte binnen' : 'Aanmeldingen'} />
         </div>
         <p className="klein">
-          {d.aangemeld} van {d.plaatsen} plekken bezet ({groepen}).
+          {d.aangemeld} van de {d.plaatsen} plekken bezet ({bezet}).
           {open && d.binnen !== undefined ? ` Binnen: ${d.binnen}, in gesprek: ${d.inGesprek}.` : ''}
         </p>
         {!open && (
@@ -77,13 +80,13 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
         <>
           <MoWolk
             spreker="kong"
-            tekst={`Zet je op de lijst voor de ${p.naam.toLowerCase()}avond. Dan zie je wie er komt en kun je privé tot ${MAX_LIKES_PER_AVOND} mensen liken. Mo stelt die als eerste aan je voor.`}
+            tekst={`Zet jezelf op de gastenlijst voor de ${p.naam.toLowerCase()}avond. Dan zie je wie er komt en kun je vooraf privé tot ${MAX_LIKES_PER_AVOND} mensen liken. Een like betekent: deze persoon lijkt me leuk voor een gesprekje. Mo stelt je likes als eerste aan je voor.`}
           />
           <button
             className="knop knop-primair knop-blok"
             onClick={() => (isToegelaten(w, JIJ) ? demo.jij({ type: 'aanmelden', avond: avond.id }) : demo.zetInstelling({ naarDeur: true }))}
           >
-            Zet je op de gastenlijst
+            Top, zet me op de gastenlijst!
           </button>
         </>
       )}
@@ -155,7 +158,10 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
               {mijnLikes.length} van {MAX_LIKES_PER_AVOND} likes
             </span>
           </div>
-          <p className="klein">Privé: niemand ziet wie jij liket. Wederzijdse likes stelt Mo als eerste aan elkaar voor.</p>
+          <p className="klein">
+            Een like betekent: <em>deze persoon lijkt me leuk voor een gesprekje</em>. Privé: niemand ziet wie jij liket. Wederzijdse likes stelt Mo
+            als eerste aan elkaar voor.
+          </p>
           {gasten.length === 0 && <p className="klein">Nog niemand op de lijst die bij je past.</p>}
           {gasten.map((g) => {
             const geliked = mijnLikes.includes(g.id);

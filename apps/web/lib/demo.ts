@@ -86,7 +86,7 @@ export interface DemoStaat {
   gestart: boolean;
   /** De plek waarvan je de agenda bekijkt. */
   gekozenPlek?: Plek;
-  /** Je tikte op "Zet je op de gastenlijst" maar Kong moet je profiel nog checken. */
+  /** Je tikte op "Top, zet me op de gastenlijst!" maar Kong moet je profiel nog checken. */
   naarDeur?: boolean;
   /** 'Zo werkt Mimic' weggeklikt. */
   regelsGezien: boolean;
@@ -614,7 +614,7 @@ function foutTekst(e: MimicFout): string {
     lege_tekst: 'Typ eerst een bericht.',
     niet_toegestaan: 'Dat is niet mogelijk.',
     gesloten: 'De kroeg is nu dicht.',
-    vol: 'Het is vol. Meld je aan voor de wachtlijst.',
+    vol: 'Het is vol. Zet jezelf op de wachtlijst.',
     past_niet: 'Deze avond is voor een andere doelgroep.',
     niet_aangemeld: 'Meld je eerst aan.',
     al_aangemeld: 'Je bent al aangemeld.',
