@@ -1,7 +1,7 @@
 'use client';
 
 import { HERINNERING_DAG_MS, HERINNERING_KWARTIER_MS, LAATSTE_RONDE_MS, MOTOR_VERSIE, actieveKennismaking, isOpen, openUitnodiging } from '@mimic/motor';
-import { JIJ, WEB_VERSIE, laatsteKennismaking, type Demo, type DemoStaat } from '@/lib/demo';
+import { JIJ, SPEELBAAR, WEB_VERSIE, laatsteKennismaking, type Demo, type DemoStaat } from '@/lib/demo';
 
 const STATUS: Record<string, string> = {
   beschikbaar: 'wacht',
@@ -33,8 +33,18 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
         </button>
       </div>
       <p style={{ margin: '6px 0 0', color: '#8fb3cc' }}>
-        Jij bent Sanne. Hier speel je de ander en de rest van de zaal.
+        Jij bent {w.profielen[JIJ]?.voornaam}. Hier speel je de ander en de rest van de zaal. Dit paneel is alleen voor de beheerder.
       </p>
+
+      <h3>Beheer: bekijk de app als</h3>
+      <div className="rij">
+        {SPEELBAAR.map((s) => (
+          <button key={s.id} className={`d${JIJ === s.id ? ' aan' : ''}`} onClick={() => JIJ !== s.id && demo.reset(s.id)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <p style={{ margin: '6px 0 0', color: '#8fb3cc', fontSize: 12 }}>Wisselen begint de demo opnieuw.</p>
 
       <h3>De ander{ander ? `: ${ander.voornaam}` : ''}</h3>
       {!ander && <p style={{ margin: 0 }}>Nog niemand. Ga naar binnen; Daan komt na een paar seconden binnen.</p>}
@@ -138,7 +148,7 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
       <h3>Zo test je alles</h3>
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5, color: '#c7dbe8' }}>
         <li><b>Kong:</b> kies Kroeg, lees de huisregels en laat Kong kijken. Na een paar seconden ben je binnen.</li>
-        <li><b>Avond:</b> meld je aan, like Daan, en zet de klok op openingstijd. Daan liket jou ook: hij is je eerste voorstel.</li>
+        <li><b>Avond:</b> zet jezelf op de gastenlijst, like Daan (of als Daan: Noor), en zet de klok op openingstijd. Die liket jou ook: dat is je eerste voorstel.</li>
         <li><b>Herinneringen:</b> “Naar dag ervoor” geeft de vraag “Kom je morgen?”; “Toch niet” geeft je plek aan de wachtlijst.</li>
         <li><b>Dubbele ja:</b> ga binnen en zeg ja.</li>
         <li><b>Geen match:</b> zet “zegt ja” uit, of kies zelf nee.</li>

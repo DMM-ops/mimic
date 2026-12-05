@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import {
   KOPPELEN_NA_OPENING_MS,
+  MO_BAR,
   UITNODIGING_GELDIG_MS,
   aantalAangemeld,
   drukte,
@@ -184,6 +185,7 @@ export function Binnen({ demo, staat }: Props) {
           {av ? ` De deur sluit om ${tijdTekst(av.eind)}.` : ''}
         </p>
       </div>
+      {!pauze && <BarBijMo />}
       <div style={{ flex: 1 }} />
       {pauze ? (
         <div className="knop-rij">
@@ -205,6 +207,41 @@ export function Binnen({ demo, staat }: Props) {
         </div>
       )}
     </main>
+  );
+}
+
+/** Aan de bar bij Mo: datingtips en gespreksonderwerpen terwijl je wacht. Nooit iets over andere gasten. */
+function BarBijMo() {
+  const [soort, zetSoort] = useState<'tips' | 'onderwerpen'>('tips');
+  const [nr, zetNr] = useState(0);
+  const lijst = MO_BAR[soort];
+  const kies = (s: 'tips' | 'onderwerpen') => {
+    zetSoort(s);
+    zetNr(Math.floor(Math.random() * MO_BAR[s].length));
+  };
+  return (
+    <section className="kaart" aria-labelledby="bar-kop">
+      <div className="kop">
+        <h2 id="bar-kop" className="titel-klein" style={{ fontSize: 20 }}>
+          Aan de bar bij Mo
+        </h2>
+        <img src="/mo/hoofd.png" alt="" style={{ width: 36, height: 'auto' }} />
+      </div>
+      <div className="knop-rij" role="group" aria-label="Waar wil je het over hebben?">
+        <button className={`knop ${soort === 'tips' ? 'knop-primair' : 'knop-tweede'}`} style={{ minHeight: 44, fontSize: 15 }} aria-pressed={soort === 'tips'} onClick={() => kies('tips')}>
+          Datingtip
+        </button>
+        <button className={`knop ${soort === 'onderwerpen' ? 'knop-primair' : 'knop-tweede'}`} style={{ minHeight: 44, fontSize: 15 }} aria-pressed={soort === 'onderwerpen'} onClick={() => kies('onderwerpen')}>
+          Gespreksonderwerp
+        </button>
+      </div>
+      <p className="tekst" style={{ color: 'var(--creme)', fontSize: 17 }} aria-live="polite">
+        {lijst[nr % lijst.length]}
+      </p>
+      <button className="knop-tekst knop" style={{ alignSelf: 'flex-start', padding: '6px 0' }} onClick={() => zetNr(nr + 1)}>
+        Nog eentje, Mo
+      </button>
+    </section>
   );
 }
 

@@ -27,8 +27,16 @@ import { DEMO_GASTEN } from './demo-gasten';
  * (klok, hartslag, fictieve gebruikers die reageren) en wat de interface moet onthouden.
  */
 
-export const WEB_VERSIE = 'web-5dec-E';
-export const JIJ: GebruikerId = 'jij';
+export const WEB_VERSIE = 'web-5dec-F';
+/**
+ * Wie speel je in de demo? Standaard Sanne ('jij'). Alleen de beheerder wisselt dit in het demopaneel.
+ * Een live binding: alle schermen lezen altijd de huidige waarde.
+ */
+export let JIJ: GebruikerId = 'jij';
+export const SPEELBAAR: { id: GebruikerId; label: string }[] = [
+  { id: 'jij', label: 'Sanne (vrouw, zoekt een man)' },
+  { id: 'daan', label: 'Daan (man, zoekt een vrouw)' },
+];
 
 const HARTSLAG_MS = 20_000;
 const OPSLAG = 'mimic-demo-v3';
@@ -54,6 +62,10 @@ const ZINNEN: Record<string, string[]> = {
     'Italië is echt de moeite waard, die heuvels zijn het waard.',
   ],
 };
+ZINNEN.noor = ['Hoi! Noor hier. Ik verzamel slechte woordgrappen, dus wees gewaarschuwd.', 'Wat brengt jou vanavond hierheen?', 'Haha, die ga ik onthouden.'];
+ZINNEN.fleur = ['Hey! Fleur. Zullen we meteen beginnen met de belangrijke vraag: favoriete ABBA-nummer?', 'Goed antwoord. Wat doe jij als je niet in de kroeg zit?'];
+ZINNEN.yara = ['Hoi! Ik ben Yara. Ik heb vandaag brood gebakken voor de hele straat, dus ik ben moe maar blij.', 'Bak jij ook weleens iets?'];
+ZINNEN.jij = ['Hoi! Sanne hier. Ik heb ooit een week in een vuurtoren gewoond, vraag maar.', 'En jij, wat is jouw verhaal?'];
 const ZINNEN_ANDER = ['Leuk je te spreken!', 'Vertel eens meer.', 'Haha, herkenbaar.', 'Wat brengt jou hier vanavond?'];
 const REACTIE_OP_MO = [
   'Ha, Mo heeft gelijk. Vertel jij eerst?',
@@ -82,6 +94,8 @@ export interface DemoStaat {
   /** Demo: laat Kong je de volgende keer afwijzen. */
   kongWijstAf: boolean;
   anderWilVervolg: boolean;
+  /** Wie je speelt in de demo. */
+  ik: GebruikerId;
   /** Voorbij het beginscherm. */
   gestart: boolean;
   /** De plek waarvan je de agenda bekijkt. */
@@ -107,14 +121,17 @@ export interface DemoStaat {
 const EENMALIG: MoUitleg[] = ['een_tegelijk', 'niemand_beschikbaar'];
 /** Deze gasten melden zich niet aan en lopen later zelf binnen. */
 const LOOPT_BINNEN = ['bram', 'koen'];
-/** Wie jou al liket (privé; jij ziet dit niet). */
-const BOT_LIKES: [GebruikerId, GebruikerId][] = [['daan', JIJ], ['thomas', JIJ], ['ruben', JIJ]];
+/** Wie jou al liket (privé; jij ziet dit niet). Hangt af van wie je speelt. */
+function fans(w: Wereld): GebruikerId[] {
+  return w.profielen[JIJ]?.matchgeslacht === 'man' ? ['noor', 'fleur', 'yara'] : ['daan', 'thomas', 'ruben'];
+}
 const OP_AFRONDINGSSCHERM: MoUitleg[] = ['afronden_kies_vervolg', 'geen_vervolg', 'eerst_vervolg_afronden', 'vervolg_verlopen', 'sluitingstijd'];
 /** Dit zegt het scherm zelf al; geen los wolkje nodig. */
 const NIET_ALS_WOLKJE: MoUitleg[] = ['binnendruppelen', 'avond_open', 'toelating_aangevraagd', 'herinnering_dag', 'herinnering_kwartier'];
 
-function beginStaat(): DemoStaat {
+function beginStaat(ik: GebruikerId = 'jij'): DemoStaat {
   return {
+    ik,
     wereld: leegWereld([...DEMO_PROFIELEN, ...DEMO_GASTEN]),
     offset: 0,
     stil: {},
@@ -147,6 +164,7 @@ export class Demo {
 
   constructor() {
     this.staat = this.laad() ?? beginStaat();
+    JIJ = this.staat.ik ?? 'jij';
   }
 
   /* ---------- abonneren (useSyncExternalStore) ---------- */
@@ -211,7 +229,7 @@ export class Demo {
       for (const p of gasten) this.doe({ type: 'aanmelden', door: p.id, avond: av.id }, true);
       // Gasten liken elkaar ook een beetje.
       // Wie jou al liket, laat de rest met rust: zo blijft het verhaal van de demo duidelijk.
-      const jouwFans = BOT_LIKES.map(([door]) => door);
+      const jouwFans = fans(this.staat.wereld);
       for (const p of gasten.filter((x) => !jouwFans.includes(x.id))) {
         const lijst = gastenlijst(this.staat.wereld, av.id, p.id).filter((x) => x.id !== JIJ && !jouwFans.includes(x.id));
         for (const x of lijst.slice(p.id.length % 3, (p.id.length % 3) + 2)) this.doe({ type: 'like', door: p.id, avond: av.id, wie: x.id }, true);
@@ -261,7 +279,7 @@ export class Demo {
     const gelukt = this.doe({ ...actie, door: JIJ } as Actie);
     // Zodra jij op de gastenlijst staat, liken een paar gasten jou (privé; jij ziet dat niet).
     if (gelukt && actie.type === 'aanmelden') {
-      for (const [door] of BOT_LIKES) this.doe({ type: 'like', door, avond: actie.avond, wie: JIJ }, true);
+      for (const door of fans(this.staat.wereld)) this.doe({ type: 'like', door, avond: actie.avond, wie: JIJ }, true);
     }
     return gelukt;
   }
@@ -540,11 +558,13 @@ export class Demo {
     this.zet({ afrondingGezien: [...this.staat.afrondingGezien, kennismaking] });
   }
 
-  reset() {
+  /** Opnieuw beginnen, eventueel als iemand anders (alleen voor de beheerder, via het demopaneel). */
+  reset(ik: GebruikerId = this.staat.ik ?? 'jij') {
     this.stop();
     this.laatsteHartslag = {};
     this.zinTeller = {};
-    this.staat = beginStaat();
+    JIJ = ik;
+    this.staat = { ...beginStaat(ik), gestart: true, regelsGezien: true };
     this.bewaar();
     this.luisteraars.forEach((f) => f());
     this.start();

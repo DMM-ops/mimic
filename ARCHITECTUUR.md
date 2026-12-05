@@ -11,7 +11,7 @@
 | Eigenaar | Gerjon (Triore) |
 | Documentversie | `arch-5dec-F` |
 | Motorversie | `motor-5dec-C` (zie `MOTOR_VERSIE`) |
-| Webversie | `web-5dec-E` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
+| Webversie | `web-5dec-F` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
 | Status | Stap 1 (motor) en stap 2 (webprototype met avondconcept, Kong en herinneringen) klaar. Volgende: stap 3, Supabase |
 
 ---
@@ -103,7 +103,7 @@ Verder:
 2. **Plek kiezen.** "Waar heb je zin in?" Koffie, Kroeg of Festival, elk met de eerstvolgende openingstijd en het aantal aanmeldingen. In de pilot is alleen de Kroeg open; Koffie en Festival staan op "binnenkort".
 2a. **Kong checkt je profiel** (eenmalig, bij je eerste *Top, zet me op de gastenlijst!*). Kong stelt zich voor en toont de huisregels (echt jij, respect, één gesprek tegelijk, op tijd afzeggen). *Akkoord, laat Kong kijken* → in beoordeling → toegelaten → je staat op de gastenlijst. Afgewezen kan alleen met een uitlegbare reden. Bewust vóór de gastenlijst: zo zien nepprofielen niet wie er komt.
 3. **De avond.** Datum en tijd, hoeveel plekken bezet zijn (bijv. "13 van de 40 plekken bezet (6 vrouwen, 7 mannen)"), en hoe lang tot de deur opengaat. *Top, zet me op de gastenlijst!* (of je komt op de wachtlijst). Overal "zet jezelf", niet "zet je". Daarna de **gastenlijst**: wie komt er en past bij je, met per persoon een hartje om privé te liken (max. 7). Een like betekent: *deze persoon lijkt me leuk voor een gesprekje*. Met *Zet in agenda* (agenda-bestand met herinnering een kwartier van tevoren). Vanaf de dag ervoor: **inchecken bij Kong** (*Check in voor morgen* met *Inchecken* / *Toch niet*). Zodra de deur open is: *Ga naar binnen*.
-3a. **Binnen.** Mo legt uit wat er gebeurt; de eerste minuut druppelt iedereen binnen. Is er niemand die past, dan zegt Mo dat eerlijk. Pauzeren en vertrekken kan altijd.
+3a. **Binnen.** Mo legt uit wat er gebeurt; de eerste minuut druppelt iedereen binnen. Is er niemand die past, dan zegt Mo dat eerlijk. Pauzeren en vertrekken kan altijd. Zolang je wacht, sta je **aan de bar bij Mo**: een datingtip of een gespreksonderwerp (`MO_BAR` in `mo.ts`). Nooit iets over andere gasten.
 4. **Voorstel.** Eén persoon: voornaam, leeftijd, één recente foto, één gesprekshaakje. Privé ja of nee. Alleen bij twee keer ja opent de kennismaking.
 5. **Kennismaking.** Live tekst in de sfeer van de plek. Geen woordlimiet, duurt zolang beiden willen. Mo roepen, gespreksscore geven, blokkeren en melden zijn altijd bereikbaar.
 6. **Afronden.** Knop *Afronden*. Beiden geven privé aan of ze verder willen.
@@ -187,6 +187,11 @@ Mo heeft twee taken.
 - **Accountverwijdering** in de app zelf (Apple-eis), plus een moderatieproces voor meldingen.
 - **18+:** leeftijd bij aanmelding, later verificatie. Verificatie met selfie staat op de wensenlijst.
 - **App Store:** Apple wijst dating-apps snel af onder richtlijn **4.3(b)** (verzadigde categorie). De aanvraag moet het verschil laten *zien*: één tegelijk, de dubbele ja, Mo, weglopen zonder ghosten, geen swipes. Lever een video en reviewnotities mee, en zorg dat Richtlijn 1.2 (door gebruikers gemaakte inhoud: filteren, melden, blokkeren, contactgegevens) aantoonbaar werkt.
+
+## 10a. Beheer
+
+- **De beheerder (Gerjon) is feitelijk Mo en Kong:** plant avonden, beoordeelt toelating (redactie van Kong), schrijft de teksten van Mo en Kong, en handelt meldingen af.
+- **Alleen de beheerder** kan in het prototype wisselen van persoon (demopaneel: *Beheer: bekijk de app als* Sanne of Daan), om de app door de ogen van vrouwen en mannen te zien. In de echte app wordt dit een aparte beheeromgeving (stap 3), met beheerrechten via een `beheerders`-tabel, zoals bij Monument Paspoort.
 
 ## 11. Meten in de pilot
 
@@ -345,6 +350,7 @@ mimic/
 | M-06 | **Presentatie**: optionele begroeting van 5 seconden of een gestileerde avatar, alleen als iemand daar bewust voor kiest |
 | M-07 | **Drukte-meter verfijnen**: drempels per avond, "het wordt drukker"-moment, verwachte drukte op pilotavonden |
 | M-08 | **Partnerlocaties** als dateplek (verdienmodel), buiten het gesprek |
+| M-09 | **Barpraatje met een andere gast** terwijl je wacht: vrijwillig, één tegelijk, met een timer, stopt vanzelf zodra Mo je iemand voorstelt. Huisregel: **geen geroddel over andere bezoekers**. Vraagt een nieuw begrip in de motor (los van de kennismaking) |
 
 ## 18. Open punten
 
@@ -379,6 +385,7 @@ mimic/
 | 5 dec 2026 | **Avondconcept** vervangt "één groep, altijd open": plekken met vaste openingstijden, vooraf aanmelden en privé liken (max. 7), wachtlijst, binnenlopen als er plek is |
 | 5 dec 2026 | Pilot: Kroeg woensdag 20:00–22:30, heteroseksueel, 20 vrouwen + 20 mannen |
 | 5 dec 2026 | Herinneringen (dag ervoor, kwartier ervoor, deur open), *Zet in agenda*, inchecken *Inchecken / Toch niet*, niet-gekomen achteraan op de wachtlijst |
+| 5 dec 2026 | Aan de bar bij Mo (tips en gespreksonderwerpen); wisselen van persoon alleen voor de beheerder; barpraatje met een andere gast op de wensenlijst, zonder geroddel (`web-5dec-F`) |
 | 5 dec 2026 | Rollen: **Mo de host** (binnen), **Kong de bouncer** (deur). Nieuwe tekst *Zo werkt Mimic* (9 stappen); Kongs profielcheck bij de eerste aanmelding; "Ik kom" heet "Inchecken" (`web-5dec-E`) |
 | 5 dec 2026 | **Kong de gorilla** als bouncer: deurbeleid op echtheid, gedrag en huisregels, nooit op uiterlijk; Mo binnen, Kong bij de deur |
 | 5 dec 2026 | Avond per stad (wonen binnen 20 km), meerdere steden kunnen tegelijk open; pilot Utrecht, 25–45 |

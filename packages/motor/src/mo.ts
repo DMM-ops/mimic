@@ -101,3 +101,30 @@ export function moHaakje(a: Profiel, b: Profiel, beurt: number): string {
   }
   return `Ik schuif even aan. ${wie.voornaam} schreef: "${haakje}". ${ander.voornaam}, wat vind jij daarvan?`;
 }
+
+/**
+ * Aan de bar bij Mo: wie even geen gesprek heeft, krijgt van Mo een datingtip of een gespreksonderwerp.
+ * Nooit iets over andere gasten.
+ */
+export const MO_BAR = {
+  tips: [
+    'Stel open vragen. "Wat" en "hoe" werken beter dan vragen waar je ja of nee op zegt.',
+    'Haak in op iemands gesprekshaakje. Daar heeft die persoon zelf over nagedacht.',
+    'Vertel ook iets over jezelf. Een gesprek is geen sollicitatie.',
+    'Vraag door op wat iemand enthousiast maakt. Dan wordt het vanzelf leuk.',
+    'Humor mag zeker, maar lach mét iemand, niet óm iemand.',
+    'Klikt het niet? Rond vriendelijk af. Dat is netter dan stil worden.',
+    'Wees gewoon jezelf. Wie bij je past, vindt precies dát leuk.',
+    'Een korte zin met een vraag erachter houdt het gesprek gaande.',
+  ],
+  onderwerpen: [
+    'Wat is je favoriete plek in de stad, en waarom?',
+    'Wat heb je laatst voor het eerst gedaan?',
+    'Waar kun je urenlang over praten?',
+    'Wat is het leukste dat je deze week is overkomen?',
+    'Welke reis staat nog op je lijstje?',
+    'Wat doe je met een vrije dag zonder plannen?',
+    'Welk talent heb je dat bijna niemand kent?',
+    'Wat was je eerste concert?',
+  ],
+} as const;
