@@ -27,7 +27,7 @@ import { DEMO_GASTEN } from './demo-gasten';
  * (klok, hartslag, fictieve gebruikers die reageren) en wat de interface moet onthouden.
  */
 
-export const WEB_VERSIE = 'web-5dec-G';
+export const WEB_VERSIE = 'web-5dec-H';
 /**
  * Wie speel je in de demo? Standaard Sanne ('jij'). Alleen de beheerder wisselt dit in het demopaneel.
  * Een live binding: alle schermen lezen altijd de huidige waarde.

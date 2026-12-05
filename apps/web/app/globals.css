@@ -222,50 +222,39 @@ img { display: block; max-width: 100%; }
 .plekkaart .wanneer { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; background: rgba(20,12,9,.7); padding: 4px 9px; border-radius: 9px; }
 .plekkaart .wanneer.open { background: var(--oranje); color: #fff7ee; }
 
-/* ---------- desktop: de zaal naast de app ---------- */
+/* ---------- desktop: de app links, de zaal rechts ---------- */
 .opstelling { display: contents; }
 .zaal { display: none; }
 @media (min-width: 1024px) {
   body { padding: 0; }
-  .opstelling { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 28px; padding: 24px; height: 100dvh; box-sizing: border-box; }
-  .opstelling .app { margin: 0; min-height: 0; height: calc(100dvh - 48px); }
+  .opstelling { display: grid; grid-template-columns: 430px minmax(0, 1fr); gap: 28px; padding: 24px; height: 100dvh; box-sizing: border-box; }
+  .opstelling .app { order: -1; margin: 0; min-height: 0; height: calc(100dvh - 48px); }
   .opstelling .begin { height: 100%; max-height: none; }
-  .zaal {
-    display: block; position: relative; overflow: hidden; border-radius: 28px; min-height: 0;
-    background: radial-gradient(70% 50% at 45% 70%, rgba(224,138,79,.16), transparent 70%), linear-gradient(180deg, #2a1810 40%, #120a07);
-    box-shadow: 0 30px 80px rgba(0,0,0,.55);
-  }
-  .toasts { left: auto; right: 39px; transform: none; width: 400px; }
-  .demo-knop { top: auto; bottom: 24px; right: auto; left: 24px; }
+  .zaal { display: block; position: relative; overflow: hidden; border-radius: 28px; min-height: 0; background: #120a07; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .toasts { left: 39px; right: auto; transform: none; width: 400px; }
+  .demo-knop { top: 36px; bottom: auto; right: 36px; left: auto; }
 }
-.zaal-achter { position: absolute; inset: 0 0 58% 0; background: url(/plekken/sfeer-kroeg-chat.jpg) center 30% / cover no-repeat; filter: blur(2px) brightness(.5) saturate(1.1); }
-.zaal-koffie .zaal-achter { background-image: url(/plekken/sfeer-koffie.jpg); }
-.zaal-festival .zaal-achter { background-image: url(/plekken/sfeer-festival.jpg); }
-.zaal-achter::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, #2a1810); }
-.zaal-bar { position: absolute; left: 4%; top: 40%; width: 60%; height: 4.5%; border-radius: 10px; z-index: 3; background: linear-gradient(180deg, #7a4a2c, #4a2a18); box-shadow: 0 10px 24px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,210,160,.25); }
-.zaal-mo { position: absolute; left: 26%; top: 22%; height: 19%; width: auto; z-index: 2; filter: drop-shadow(0 8px 16px rgba(0,0,0,.5)); }
-.zaal-deur { position: absolute; right: 5%; top: 14%; width: 10%; height: 30%; border-radius: 10px 10px 0 0; background: #160d09; box-shadow: inset 0 0 0 5px #5a3622; z-index: 1; transition: background .6s ease; }
-.zaal-deur.open { background: linear-gradient(180deg, #ffd9a0, #e08a4f 70%, #a8461a); box-shadow: inset 0 0 0 5px #5a3622, 0 0 60px rgba(255,190,120,.35); }
-.zaal-kong { position: absolute; right: 16%; top: 20%; height: 24%; width: auto; z-index: 4; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
-.zaal-plek, .zaal-tafel { position: absolute; transform: translate(-50%, -50%) scale(var(--s, 1)); transition: left .6s ease, top .6s ease, opacity .4s ease; z-index: 5; }
-.zaal-plek { z-index: 4; }
-.zaal-tafel { display: flex; align-items: flex-end; }
-.tafelblad { position: relative; width: 66px; height: 20px; margin: 0 -6px 4px; border-radius: 50%; background: radial-gradient(60% 80% at 50% 40%, #8a5634, #4a2a18); box-shadow: 0 8px 14px rgba(0,0,0,.5); }
-.kaarsje { position: absolute; left: 50%; top: -6px; width: 6px; height: 8px; margin-left: -3px; border-radius: 50% 50% 40% 40%; background: #ffd27a; box-shadow: 0 0 14px 6px rgba(255,190,100,.45); }
-.mo-aan-tafel { position: absolute; left: 50%; top: -42px; width: 30px; margin-left: -15px; animation: dobber 1.6s ease-in-out infinite; }
-@keyframes dobber { 50% { transform: translateY(-4px); } }
-.silhouet { position: relative; display: flex; flex-direction: column; align-items: center; }
-.silhouet svg { display: block; opacity: .9; }
-.silhouet.jij svg { opacity: 1; filter: drop-shadow(0 0 8px rgba(224,138,79,.8)); }
-.naamkaart { position: absolute; bottom: 100%; margin-bottom: 4px; white-space: nowrap; background: var(--creme); color: #2a1a12; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
-.zaal-tafel .praat { position: absolute; left: 50%; top: -26px; transform: translateX(-50%); color: var(--creme); font-weight: 700; letter-spacing: 2px; opacity: .65; animation: praten 1.8s ease-in-out infinite; }
-.zaal-tafel.mijn .praat { display: none; }
-.zaal-tafel.mijn .tafelblad { box-shadow: 0 0 0 3px rgba(224,138,79,.7), 0 8px 14px rgba(0,0,0,.5); }
-@keyframes praten { 50% { opacity: .2; } }
-.zaal-info { position: absolute; left: 20px; top: 20px; z-index: 10; background: rgba(20,12,9,.82); backdrop-filter: blur(6px); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--creme-zacht); }
+.zaal-beeld { position: absolute; inset: 0; background: center / cover no-repeat; transition: filter .8s ease; }
+.zaal:not(.open) .zaal-beeld { filter: brightness(.45) saturate(.7); }
+.zaal-info { position: absolute; left: 20px; top: 20px; z-index: 10; background: rgba(20,12,9,.78); backdrop-filter: blur(6px); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--creme-zacht); }
 .zaal-info strong { font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--creme); }
-.zaal-dicht { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(10,6,4,.45); pointer-events: none; }
+.zaal-dicht { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; pointer-events: none; }
 .zaal-dicht p { font-family: var(--serif); font-size: 30px; color: var(--creme); background: rgba(20,12,9,.75); padding: 14px 24px; border-radius: 16px; }
-@media (prefers-reduced-motion: reduce) { .mo-aan-tafel, .zaal-tafel .praat { animation: none; } }
 
-.silhouet svg { width: 56px; height: 73px; }
+/* Gastenband: wie er binnen is, één voor één */
+.gastenband { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; padding: 14px 20px 16px; display: flex; align-items: center; gap: 14px; background: linear-gradient(180deg, rgba(18,10,7,.35), rgba(18,10,7,.78)); backdrop-filter: blur(8px); border-top: 1px solid rgba(255,230,200,.12); }
+.gastenband-kop { flex: none; font-family: var(--serif); font-size: 18px; color: var(--creme); }
+.gastenband-leeg { color: var(--creme-zacht); font-size: 14px; }
+.gastenband ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; max-height: 128px; overflow-y: auto; }
+.gast { display: flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: 999px; background: rgba(255,240,225,.12); border: 1px solid rgba(255,240,225,.16); color: var(--creme); font-size: 14px; font-weight: 600; animation: oppoppen .5s cubic-bezier(.3,1.6,.5,1) both; }
+.gast-hoofd { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #6b4a7a; }
+.gast.man .gast-hoofd { background: #3d6a8c; }
+.gast .gezicht { fill: #f2d6bd; }
+.gast .haar { fill: #4a2c1c; }
+.gast .lijf { fill: rgba(255,255,255,.85); }
+.gast.jij { background: var(--oranje); border-color: var(--oranje-licht); color: #fff; box-shadow: 0 0 18px rgba(224,138,79,.6); }
+.gast.jij .gast-hoofd { background: #fff3e6; }
+.gast.jij .lijf { fill: var(--oranje); }
+@keyframes oppoppen { 0% { opacity: 0; transform: scale(.3) translateY(10px); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gast { animation: none; } }
+

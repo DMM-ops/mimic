@@ -9,9 +9,9 @@
 | Product | Mimic: datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst |
 | Pay-off | **Online ontmoeten - zoals in het echte leven** |
 | Eigenaar | Gerjon (Triore) |
-| Documentversie | `arch-5dec-F` |
+| Documentversie | `arch-5dec-G` |
 | Motorversie | `motor-5dec-C` (zie `MOTOR_VERSIE`) |
-| Webversie | `web-5dec-G` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
+| Webversie | `web-5dec-H` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
 | Status | Stap 1 (motor) en stap 2 (webprototype met avondconcept, Kong en herinneringen) klaar. Volgende: stap 3, Supabase |
 
 ---
@@ -330,9 +330,10 @@ mimic/
 
 ## 14b. Desktop: de zaal
 
-- **Mobiel én desktop.** Op mobiel is Mimic de app zoals hij is. Vanaf 1024 px breed staat links **de zaal** en rechts de app (430 px).
-- **De zaal** is de kroeg van opzij gezien: Mo achter de bar, Kong bij de deur (de deur gloeit als de kroeg open is), wachtenden vóór de bar, tweetallen aan tafeltjes met een kaarsje. Zit Mo aan een tafel, dan zie je Mo daar.
-- **Privacy:** gasten zijn **onherkenbare silhouetten zonder naam**. Alleen jouw eigen plek en tafel tonen namen ("Jij" en je gesprekspartner). Zo zie je dat het leeft, zonder te laten zien wie met wie praat.
+- **Mobiel én desktop.** Op mobiel is Mimic de app zoals hij is. Vanaf 1024 px breed staat **links de app** (430 px) en rechts, breed, **de zaal**.
+- **De zaal** is de illustratie van de plek (`public/plekken/zaal-<plek>.jpg`, met Mo achter de bar). Is de plek dicht, dan is het beeld gedimd met "De kroeg gaat open om 20:00". Linksboven een kaartje met openingstijd, aantal binnen, aantal gesprekken en de drukte.
+- **Gastenband:** onderin over het beeld een halfdoorzichtige baan met wie er binnen is. Gasten verschijnen één voor één (in volgorde van binnenkomst) als hoofdje (man of vrouw) met hun voornaam. "Jij" licht oranje op.
+- **Privacy:** de band toont alleen **wie er is**, nooit wie met wie praat of wie wie liket. Het totaal aantal gesprekken staat er wel, zonder namen.
 - **Waarom desktop:** woensdagavond zitten veel mensen met een laptop op de bank; meer ruimte voor sfeer; een goede webversie maakt de pilot minder afhankelijk van Apple (App Review, richtlijn 4.3(b)). Meldingen en de selfie voor Kong blijven het best op de telefoon.
 - Code: `apps/web/components/Zaal.tsx`.
 
@@ -402,6 +403,7 @@ mimic/
 | 5 dec 2026 | Pilot: Kroeg woensdag 20:00–22:30, heteroseksueel, 20 vrouwen + 20 mannen |
 | 5 dec 2026 | Herinneringen (dag ervoor, kwartier ervoor, deur open), *Zet in agenda*, inchecken *Inchecken / Toch niet*, niet-gekomen achteraan op de wachtlijst |
 | 5 dec 2026 | **Desktop met de zaal**: silhouetten zonder namen, alleen je eigen tafel met namen; mobiel blijft gelijk (`web-5dec-G`) |
+| 5 dec 2026 | **Zaal vernieuwd**: illustratie van de plek als beeld, app links, gastenband met hoofdje en voornaam (alleen wie er is, niet wie met wie praat) (`web-5dec-H`) |
 | 5 dec 2026 | Aan de bar bij Mo (tips en gespreksonderwerpen); wisselen van persoon alleen voor de beheerder; barpraatje met een andere gast op de wensenlijst, zonder geroddel (`web-5dec-F`) |
 | 5 dec 2026 | Rollen: **Mo de host** (binnen), **Kong de bouncer** (deur). Nieuwe tekst *Zo werkt Mimic* (9 stappen); Kongs profielcheck bij de eerste aanmelding; "Ik kom" heet "Inchecken" (`web-5dec-E`) |
 | 5 dec 2026 | **Kong de gorilla** als bouncer: deurbeleid op echtheid, gedrag en huisregels, nooit op uiterlijk; Mo binnen, Kong bij de deur |
