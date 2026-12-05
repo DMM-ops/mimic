@@ -27,6 +27,14 @@ Op gewone datingapps praat je met honderd mensen tegelijk, swipe je door stapels
 - **Einddoel:** zelfstandige iPhone-app in de App Store. Eerst een mobiel webprototype.
 - **Verdienmodel:** start gratis en zonder reclame. Later lokale sponsors of dateplekken, altijd buiten het gesprek. Chatinhoud en datingvoorkeuren worden nooit voor reclame gebruikt.
 
+## 1a. Verhaal en PR (later uitwerken)
+
+Voordelen van Mimic om te noemen in het verhaal naar buiten:
+- **Geen tijdverspilling door breindood te swipen.**
+- Eén persoon tegelijk, met volle aandacht; geen honderd half gevoerde chats.
+- Een vast moment: je gaat uit, en daarna ben je klaar. Geen app die je de hele week opeist.
+- Mensen ontmoeten, niet alleen daten: misschien klikt het met iemand die niet je eerste keuze was.
+
 ## 2. Merk
 
 - **Naam:** Mimic. Woordmerk in kleine letters: **mimic**. Gekozen na het afvallen van Goose (al een dating-app), Wing (vol in de dating-categorie), Genie (Disney), Watson (IBM) en Mock (betekent nep of bespotten).
