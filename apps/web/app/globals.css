@@ -238,7 +238,7 @@ img { display: block; max-width: 100%; }
 .zaal:not(.open) .zaal-beeld { filter: brightness(.45) saturate(.7); }
 .zaal-info { position: absolute; left: 20px; top: 20px; z-index: 10; background: rgba(20,12,9,.78); backdrop-filter: blur(6px); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--creme-zacht); }
 .zaal-info strong { font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--creme); }
-.zaal-dicht { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; pointer-events: none; }
+.zaal-dicht { position: absolute; inset: 0; z-index: 8; display: grid; place-items: end center; padding-bottom: 14%; pointer-events: none; }
 .zaal-dicht p { font-family: var(--serif); font-size: 30px; color: var(--creme); background: rgba(20,12,9,.75); padding: 14px 24px; border-radius: 16px; }
 
 /* Gastenband: wie er binnen is, één voor één */

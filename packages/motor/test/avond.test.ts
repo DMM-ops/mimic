@@ -6,6 +6,7 @@ import {
   MAX_LIKES_PER_AVOND,
   MimicFout,
   PILOT_AVOND,
+  PILOT_MOMENTEN,
   controleerInvarianten,
   drukte,
   gastenlijst,
@@ -233,5 +234,20 @@ describe('gastenlijst en likes', () => {
     s.binnen('daan', 'youssef', 'jij');
     s.naar(BEGIN + KOPPELEN_NA_OPENING_MS);
     expect(s.uitnodigingVan('jij')?.deelnemers).toContain('daan');
+  });
+});
+
+describe('pilotmomenten per plek', () => {
+  it('kroeg, koffie en festival zijn plannen als avond met 20 + 20 plaatsen', () => {
+    for (const [plek, m] of Object.entries(PILOT_MOMENTEN)) {
+      const { weekdag, beginUur, beginMinuut, duurMinuten, ...karakter } = m;
+      const begin = 10 * 86_400_000;
+      const { wereld } = voerUit(leegWereld(DEMO_PROFIELEN), { type: 'plan_avond', avond: { ...karakter, id: plek, begin, eind: begin + duurMinuten * 60_000 } }, 0);
+      const av = wereld.avonden[plek]!;
+      expect(av.plek).toBe(plek);
+      expect(av.groepen.reduce((n, g) => n + g.plaatsen, 0)).toBe(40);
+      expect(duurMinuten).toBeGreaterThan(LAATSTE_RONDE_MS / 60_000);
+    }
+    expect(new Set(Object.values(PILOT_MOMENTEN).map((m) => m.weekdag)).size).toBe(3);
   });
 });

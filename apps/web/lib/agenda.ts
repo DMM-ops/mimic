@@ -1,25 +1,23 @@
-import { PILOT_AVOND, type Avond, type NieuweAvond, type Tijd } from '@mimic/motor';
+import { PILOT_MOMENTEN, type Avond, type NieuweAvond, type Plek, type Tijd } from '@mimic/motor';
 
 /**
- * Agenda van de demo: de eerstvolgende pilotavonden in de Kroeg (woensdag 20:00–22:30),
- * in de tijdzone van de browser. De spelregels (plaatsen, groepen) komen uit de motor.
+ * Agenda van de demo: per plek de eerstvolgende pilotmomenten (kroeg wo-avond, koffie vr-ochtend,
+ * festival za-middag), in de tijdzone van de browser. De spelregels (plaatsen, groepen) komen uit de motor.
  */
 export function pilotAvonden(nu: Tijd, aantal = 2): NieuweAvond[] {
-  const avonden = [];
+  return (Object.keys(PILOT_MOMENTEN) as Plek[]).flatMap((plek) => momentenVoor(plek, nu, aantal));
+}
+
+function momentenVoor(plek: Plek, nu: Tijd, aantal: number): NieuweAvond[] {
+  const { weekdag, beginUur, beginMinuut, duurMinuten, groepen, ...karakter } = PILOT_MOMENTEN[plek];
+  const avonden: NieuweAvond[] = [];
   const d = new Date(nu);
-  d.setHours(PILOT_AVOND.beginUur, PILOT_AVOND.beginMinuut, 0, 0);
+  d.setHours(beginUur, beginMinuut, 0, 0);
   while (avonden.length < aantal) {
     const begin = d.getTime();
-    const eind = begin + PILOT_AVOND.duurMinuten * 60_000;
-    if (d.getDay() === PILOT_AVOND.weekdag && eind > nu) {
-      const { weekdag, beginUur, beginMinuut, duurMinuten, groepen, ...karakter } = PILOT_AVOND;
-      avonden.push({
-        ...karakter,
-        id: `kroeg-${d.toISOString().slice(0, 10)}`,
-        begin,
-        eind,
-        groepen: groepen.map((g) => ({ ...g })),
-      });
+    const eind = begin + duurMinuten * 60_000;
+    if (d.getDay() === weekdag && eind > nu) {
+      avonden.push({ ...karakter, id: `${plek}-${d.toISOString().slice(0, 10)}`, begin, eind, groepen: groepen.map((g) => ({ ...g })) });
     }
     d.setDate(d.getDate() + 1);
   }
@@ -56,7 +54,7 @@ export function agendaBestand(avond: Avond, naam: string, url: string): string {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Mimic//Kroegavond//NL',
+    'PRODID:-//Mimic//Pilot//NL',
     'BEGIN:VEVENT',
     `UID:${avond.id}@mimic`,
     `DTSTAMP:${stempel(Date.now())}`,

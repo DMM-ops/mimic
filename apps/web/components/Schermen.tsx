@@ -97,7 +97,6 @@ export function ZoWerktMimic({ demo }: Props) {
 
 export function PlekKiezen({ demo, staat }: Props) {
   const nu = useNu(demo, 5000);
-  const kroeg = demo.avondVoor('kroeg');
   return (
     <main className="scherm">
       <div className="kop">
@@ -110,7 +109,7 @@ export function PlekKiezen({ demo, staat }: Props) {
       <div role="list" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {PLEK_VOLGORDE.map((id) => {
           const p = PLEKKEN[id];
-          const av = id === 'kroeg' ? kroeg : undefined;
+          const av = demo.avondVoor(id);
           const open = av ? isOpen(av, nu) : false;
           const wanneer = av
             ? open
@@ -143,7 +142,7 @@ export function PlekKiezen({ demo, staat }: Props) {
           );
         })}
       </div>
-      <p className="klein">De pilot begint met de kroegavond in Utrecht. Koffie en Festival volgen.</p>
+      <p className="klein">Pilot in Utrecht: kroeg op woensdagavond, koffie op vrijdagochtend, festival op zaterdagmiddag.</p>
     </main>
   );
 }
@@ -185,7 +184,7 @@ export function Binnen({ demo, staat }: Props) {
           {av ? ` De deur sluit om ${tijdTekst(av.eind)}.` : ''}
         </p>
       </div>
-      {!pauze && <BarBijMo />}
+      {!pauze && <BarBijMo kop={p.bijMo} />}
       <div style={{ flex: 1 }} />
       {pauze ? (
         <div className="knop-rij">
@@ -211,7 +210,7 @@ export function Binnen({ demo, staat }: Props) {
 }
 
 /** Aan de bar bij Mo: datingtips en gespreksonderwerpen terwijl je wacht. Nooit iets over andere gasten. */
-function BarBijMo() {
+function BarBijMo({ kop }: { kop: string }) {
   const [soort, zetSoort] = useState<'tips' | 'onderwerpen'>('tips');
   const [nr, zetNr] = useState(0);
   const lijst = MO_BAR[soort];
@@ -223,7 +222,7 @@ function BarBijMo() {
     <section className="kaart" aria-labelledby="bar-kop">
       <div className="kop">
         <h2 id="bar-kop" className="titel-klein" style={{ fontSize: 20 }}>
-          Aan de bar bij Mo
+          {kop}
         </h2>
         <img src="/mo/hoofd.png" alt="" style={{ width: 36, height: 'auto' }} />
       </div>

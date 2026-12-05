@@ -17,7 +17,7 @@ export type Spreker = 'mo' | 'kong';
 /** Korte uitleg in Mo's praatwolkje: wat er gebeurt en waarom. */
 export const MO_UITLEG: Record<MoUitleg, string> = {
   toelating_aangevraagd: 'Even kijken. Ik check of je profiel echt en compleet is. Op uiterlijk let ik niet, op de huisregels wel.',
-  toegelaten: 'Je staat goed. Welkom bij Mimic! Kies een avond en meld je aan.',
+  toegelaten: 'Je staat goed. Welkom bij Mimic! Kies een sfeer en zet jezelf op de gastenlijst.',
   niet_toegelaten: 'Zo kan ik je nog niet binnenlaten. Pas je profiel aan en vraag het opnieuw.',
   herinnering_dag: 'Morgen gaat de deur open! Check even bij me in, dan houd ik je plek vast.',
   herinnering_kwartier: 'Over een kwartier gaat de deur open. Ik sta klaar.',
@@ -28,7 +28,7 @@ export const MO_UITLEG: Record<MoUitleg, string> = {
     'Het is vol, dus je staat op de wachtlijst. Meldt iemand zich af, dan schuif je vanzelf door. Ik laat het je weten.',
   van_wachtlijst: 'Goed nieuws: er kwam een plek vrij. Je staat nu op de gastenlijst!',
   binnengelopen: 'Je liep zomaar binnen en er was nog plek. Kom erin!',
-  avond_open: 'De deur is open! Kom binnen, Mo staat al aan de bar.',
+  avond_open: 'De deur is open! Kom binnen, Mo staat al klaar.',
   binnendruppelen:
     'Fijn dat je er bent! Iedereen druppelt nog even binnen. Over een minuutje stel ik iedereen voor, te beginnen met wie elkaar allebei geliked heeft.',
   laatste_ronde: 'Laatste ronde! Over een halfuur gaat de deur dicht. Loopt het gesprek goed? Denk alvast aan een vervolg.',
@@ -97,7 +97,7 @@ export function moHaakje(a: Profiel, b: Profiel, beurt: number): string {
   const [wie, ander] = beurt % 2 === 0 ? [a, b] : [b, a];
   const haakje = wie.haakjes[Math.floor(beurt / 2) % Math.max(wie.haakjes.length, 1)];
   if (!haakje) {
-    return `Ik schuif even aan. ${ander.voornaam}, wat brengt jou hier vanavond?`;
+    return `Ik schuif even aan. ${ander.voornaam}, wat brengt jou hier vandaag?`;
   }
   return `Ik schuif even aan. ${wie.voornaam} schreef: "${haakje}". ${ander.voornaam}, wat vind jij daarvan?`;
 }

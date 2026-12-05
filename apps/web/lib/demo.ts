@@ -19,6 +19,7 @@ import {
   type Wereld,
 } from '@mimic/motor';
 import { pilotAvonden } from './agenda';
+import { PLEKKEN } from './plekken';
 import { DEMO_GASTEN } from './demo-gasten';
 
 /**
@@ -27,7 +28,7 @@ import { DEMO_GASTEN } from './demo-gasten';
  * (klok, hartslag, fictieve gebruikers die reageren) en wat de interface moet onthouden.
  */
 
-export const WEB_VERSIE = 'web-5dec-H';
+export const WEB_VERSIE = 'web-5dec-I';
 /**
  * Wie speel je in de demo? Standaard Sanne ('jij'). Alleen de beheerder wisselt dit in het demopaneel.
  * Een live binding: alle schermen lezen altijd de huidige waarde.
@@ -62,11 +63,11 @@ const ZINNEN: Record<string, string[]> = {
     'Italië is echt de moeite waard, die heuvels zijn het waard.',
   ],
 };
-ZINNEN.noor = ['Hoi! Noor hier. Ik verzamel slechte woordgrappen, dus wees gewaarschuwd.', 'Wat brengt jou vanavond hierheen?', 'Haha, die ga ik onthouden.'];
+ZINNEN.noor = ['Hoi! Noor hier. Ik verzamel slechte woordgrappen, dus wees gewaarschuwd.', 'Wat brengt jou vandaag hierheen?', 'Haha, die ga ik onthouden.'];
 ZINNEN.fleur = ['Hey! Fleur. Zullen we meteen beginnen met de belangrijke vraag: favoriete ABBA-nummer?', 'Goed antwoord. Wat doe jij als je niet in de kroeg zit?'];
 ZINNEN.yara = ['Hoi! Ik ben Yara. Ik heb vandaag brood gebakken voor de hele straat, dus ik ben moe maar blij.', 'Bak jij ook weleens iets?'];
 ZINNEN.jij = ['Hoi! Sanne hier. Ik heb ooit een week in een vuurtoren gewoond, vraag maar.', 'En jij, wat is jouw verhaal?'];
-const ZINNEN_ANDER = ['Leuk je te spreken!', 'Vertel eens meer.', 'Haha, herkenbaar.', 'Wat brengt jou hier vanavond?'];
+const ZINNEN_ANDER = ['Leuk je te spreken!', 'Vertel eens meer.', 'Haha, herkenbaar.', 'Wat brengt jou hier vandaag?'];
 const REACTIE_OP_MO = [
   'Ha, Mo heeft gelijk. Vertel jij eerst?',
   'Oké Mo, goeie vraag. Ik ben benieuwd naar jouw antwoord.',
@@ -286,9 +287,10 @@ export class Demo {
 
   /** Demopaneel: laat iemand binnenkomen of vertrekken. */
   laatBinnenkomen(id: GebruikerId) {
-    const av = openAvond(this.staat.wereld, 'kroeg', this.nu());
+    const plek = this.staat.wereld.aanwezig[JIJ]?.plek ?? this.staat.gekozenPlek ?? 'kroeg';
+    const av = openAvond(this.staat.wereld, plek, this.nu());
     if (!av) {
-      this.zet({ fout: 'De kroeg is nog dicht. Zet eerst de klok op openingstijd.' });
+      this.zet({ fout: `${PLEKKEN[plek].is} nog dicht. Zet eerst de klok op openingstijd.` });
       return;
     }
     this.laatsteHartslag[id] = this.nu();
@@ -350,14 +352,15 @@ export class Demo {
           });
         }
         if (g.type === 'avond_open') {
-          toasts = [...toasts, { id: ++teller, tekst: 'De kroeg is open! Kom binnen.' }];
+          const plek = s.wereld.avonden[g.avond]?.plek ?? 'kroeg';
+          toasts = [...toasts, { id: ++teller, tekst: `${PLEKKEN[plek].is} open! Kom binnen.` }];
         }
         if (g.type === 'herinnering') {
           const av = s.wereld.avonden[g.avond];
           const tijd = av ? new Date(av.begin).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : '';
           toasts = [
             ...toasts,
-            { id: ++teller, tekst: g.soort === 'dag_ervoor' ? `Mimic: morgen om ${tijd} gaat de kroeg open. Check je even in bij Kong?` : `Mimic: over een kwartier gaat de deur open.` },
+            { id: ++teller, tekst: g.soort === 'dag_ervoor' ? `Mimic: morgen om ${tijd} ${PLEKKEN[av?.plek ?? 'kroeg'].gaatOpen.charAt(0).toLowerCase()}${PLEKKEN[av?.plek ?? 'kroeg'].gaatOpen.slice(1)} open. Check je even in bij Kong?` : `Mimic: over een kwartier gaat de deur open.` },
           ];
         }
         if (g.type === 'vervolg_beeindigd') {
@@ -633,7 +636,7 @@ function foutTekst(e: MimicFout): string {
     termijn_voorbij: 'De tijd om te kiezen is voorbij.',
     lege_tekst: 'Typ eerst een bericht.',
     niet_toegestaan: 'Dat is niet mogelijk.',
-    gesloten: 'De kroeg is nu dicht.',
+    gesloten: 'Het is nu dicht.',
     vol: 'Het is vol. Zet jezelf op de wachtlijst.',
     past_niet: 'Deze avond is voor een andere doelgroep.',
     niet_aangemeld: 'Meld je eerst aan.',

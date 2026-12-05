@@ -21,8 +21,8 @@ npm run dev        # webprototype op http://localhost:3000
 
 | Onderdeel | Map | Status |
 |---|---|---|
-| Motor met alle spelregels, inclusief avonden | `packages/motor` | ✅ `motor-5dec-C` |
-| Webprototype met avond, gastenlijst en demopaneel | `apps/web` | ✅ `web-5dec-H` |
+| Motor met alle spelregels, inclusief avonden | `packages/motor` | ✅ `motor-5dec-D` |
+| Webprototype met kroeg, koffie en festival, gastenlijst en demopaneel | `apps/web` | ✅ `web-5dec-I` |
 | Backend (Supabase) | `supabase` | stap 3 |
 | iPhone-app (Expo) | `apps/ios` | stap 5 |
 

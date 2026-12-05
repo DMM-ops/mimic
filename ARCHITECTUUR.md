@@ -9,9 +9,9 @@
 | Product | Mimic: datingapp die het eerste gesprek in een koffietentje, kroeg of op een festival nabootst |
 | Pay-off | **Online ontmoeten - zoals in het echte leven** |
 | Eigenaar | Gerjon (Triore) |
-| Documentversie | `arch-5dec-G` |
-| Motorversie | `motor-5dec-C` (zie `MOTOR_VERSIE`) |
-| Webversie | `web-5dec-H` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
+| Documentversie | `arch-5dec-H` |
+| Motorversie | `motor-5dec-D` (zie `MOTOR_VERSIE`) |
+| Webversie | `web-5dec-I` (zie `WEB_VERSIE` in `apps/web/lib/demo.ts`) |
 | Status | Stap 1 (motor) en stap 2 (webprototype met avondconcept, Kong en herinneringen) klaar. Volgende: stap 3, Supabase |
 
 ---
@@ -23,7 +23,7 @@ Op gewone datingapps praat je met honderd mensen tegelijk, swipe je door stapels
 - **Doelgroep:** 25–45 jaar, 18+ verplicht.
 - **Het avondconcept:** elke plek is open op vaste tijden, zoals in het echte leven: de **kroeg** 's avonds, de **koffietent** overdag, het **festival** in het weekend. Je meldt je vooraf aan, ziet de gastenlijst en liket privé wie je leuk lijkt. Op het moment dat de deur opengaat, stelt Mo je één voor één voor, te beginnen met wie elkaar allebei geliked heeft.
 - **Meer dan daten:** Mimic gaat over mensen ontmoeten. Misschien klikt het onverwacht met iemand die niet je eerste keuze was.
-- **Pilot:** Utrecht (wonen binnen 20 km), **Kroeg op woensdag 20:00–22:30**, 25–45 jaar, voor heteroseksuelen: **20 vrouwen die een man zoeken en 20 mannen die een vrouw zoeken**. Koffie en Festival volgen zodra de kroeg loopt.
+- **Pilot:** Utrecht (wonen binnen 20 km), **Kroeg op woensdag 20:00–22:30**, 25–45 jaar, voor heteroseksuelen: **20 vrouwen die een man zoeken en 20 mannen die een vrouw zoeken**. **Koffie op vrijdag 10:00–11:30** en **Festival op zaterdag 15:00–17:30**, met dezelfde doelgroep en 20 + 20 plaatsen. In de demo zijn alle drie te kiezen; welke we echt eerst openen hangt af van het kip-en-ei-plan (§18).
 - **Einddoel:** zelfstandige iPhone-app in de App Store. Eerst een mobiel webprototype.
 - **Verdienmodel:** start gratis en zonder reclame. Later lokale sponsors of dateplekken, altijd buiten het gesprek. Chatinhoud en datingvoorkeuren worden nooit voor reclame gebruikt.
 
@@ -108,7 +108,7 @@ Verder:
    7. Leuk gesprek? Tijd voor een vervolgstap.
    8. Klikt het niet? Rond af en wacht op je volgende gespreksgenoot.
    9. Stroperig gesprek? Roep Mo erbij!
-2. **Plek kiezen.** "Waar heb je zin in?" Koffie, Kroeg of Festival, elk met de eerstvolgende openingstijd en het aantal aanmeldingen. In de pilot is alleen de Kroeg open; Koffie en Festival staan op "binnenkort".
+2. **Plek kiezen.** "Waar heb je zin in?" Koffie, Kroeg of Festival, elk met de eerstvolgende openingstijd en het aantal aanmeldingen. Alle drie hebben een vast moment: de **Kroegavond**, de **Koffieochtend** en de **Festivalmiddag** (`PILOT_MOMENTEN` in de motor).
 2a. **Kong checkt je profiel** (eenmalig, bij je eerste *Top, zet me op de gastenlijst!*). Kong stelt zich voor en toont de huisregels (echt jij, respect, één gesprek tegelijk, op tijd afzeggen). *Akkoord, laat Kong kijken* → in beoordeling → toegelaten → je staat op de gastenlijst. Afgewezen kan alleen met een uitlegbare reden. Bewust vóór de gastenlijst: zo zien nepprofielen niet wie er komt.
 3. **De avond.** Datum en tijd, hoeveel plekken bezet zijn (bijv. "13 van de 40 plekken bezet (6 vrouwen, 7 mannen)"), en hoe lang tot de deur opengaat. *Top, zet me op de gastenlijst!* (of je komt op de wachtlijst). Overal "zet jezelf", niet "zet je". Daarna de **gastenlijst**: wie komt er en past bij je, met per persoon een hartje om privé te liken (max. 7). Een like betekent: *deze persoon lijkt me leuk voor een gesprekje*. Met *Zet in agenda* (agenda-bestand met herinnering een kwartier van tevoren). Vanaf de dag ervoor: **inchecken bij Kong** (*Check in voor morgen* met *Inchecken* / *Toch niet*). Zodra de deur open is: *Ga naar binnen*.
 3a. **Binnen.** Mo legt uit wat er gebeurt; de eerste minuut druppelt iedereen binnen. Is er niemand die past, dan zegt Mo dat eerlijk. Pauzeren en vertrekken kan altijd. Zolang je wacht, sta je **aan de bar bij Mo**: een datingtip of een gespreksonderwerp (`MO_BAR` in `mo.ts`). Nooit iets over andere gasten.
@@ -317,7 +317,7 @@ mimic/
 ## 14a. Webprototype (stap 2)
 
 - **Wat het is:** de complete hoofdflow uit §4 als mobiele webapp. De motor draait in de browser; er is geen server, geen account en geen sleutel nodig.
-- **Jij bent Sanne.** De andere mensen zijn fictief en reageren vanzelf. De eerstvolgende woensdagavond in de Kroeg is gepland en een tiental gasten heeft zich al aangemeld. Daan, Thomas en Ruben liken jou zodra jij je aanmeldt (dat zie je niet). Like je Daan, dan is hij je eerste voorstel.
+- **Jij bent Sanne.** De andere mensen zijn fictief en reageren vanzelf. Per plek zijn de eerstvolgende momenten gepland (kroeg, koffie en festival) en op elke gastenlijst staan al fictieve gasten. Daan, Thomas en Ruben liken jou zodra jij je aanmeldt (dat zie je niet). Like je Daan, dan is hij je eerste voorstel.
 - **Kong:** kies Kroeg, lees de huisregels en tik *Akkoord, laat Kong kijken*. De demo-redactie keurt je na een paar seconden goed. Om afwijzen te testen: zet in het demopaneel *Kong wijst mijn volgende aanvraag af* aan.
 - **Herinneringen in de demo:** *Naar dag ervoor* en *Naar kwartier ervoor* in het demopaneel. Je krijgt de melding en de vraag *Check in voor morgen*.
 - **Openingstijd in de demo:** op het avondscherm staat *Demo: zet de klok op 20:00*. Dan gaat de deur open en druppelen de gasten binnen. Na de eerste minuut stelt Mo iedereen voor.
@@ -376,7 +376,7 @@ mimic/
 3. **Mo laten natekenen** door een illustrator als vaste set houdingen; neutraal glas in de Kroeg.
 4. **Drukte-drempels** afstemmen op het verwachte aantal pilotgebruikers.
 5. **DPIA en privacyverklaring** voor het matchingveld (§10).
-6. **Koffie en Festival** starten zodra de kroegavond loopt: Koffie vrijdag 10:00–11:30, Festival zaterdag 15:00–17:30 (besloten, nog niet gepland).
+6. **Koffie en Festival** staan in de motor en de demo (vrijdag 10:00–11:30, zaterdag 15:00–17:30). Open: openen we ze tegelijk met de kroeg of pas als de kroegavond loopt?
 7. **Bewaren en liken samenvoegen?** "Bewaren" (na een gesprek, voor het seintje "weer vrij") en "liken" (vooraf, per avond) lijken op elkaar. Na de pilot bekijken of één begrip genoeg is.
 8. **Kip en ei:** hoe krijgen we de eerste 40 mensen op dezelfde woensdagavond? Apart uitwerken (bijv. eerste avonden met een partnerkroeg en een fysiek evenement, uitnodigen via netwerken, wachtlijst vóór de lancering).
 9. **Redactie in de praktijk:** wie beoordeelt, hoe snel, en wat is het bezwaarproces na een afwijzing.
@@ -404,6 +404,7 @@ mimic/
 | 5 dec 2026 | Herinneringen (dag ervoor, kwartier ervoor, deur open), *Zet in agenda*, inchecken *Inchecken / Toch niet*, niet-gekomen achteraan op de wachtlijst |
 | 5 dec 2026 | **Desktop met de zaal**: silhouetten zonder namen, alleen je eigen tafel met namen; mobiel blijft gelijk (`web-5dec-G`) |
 | 5 dec 2026 | **Zaal vernieuwd**: illustratie van de plek als beeld, app links, gastenband met hoofdje en voornaam (alleen wie er is, niet wie met wie praat) (`web-5dec-H`) |
+| 5 dec 2026 | **Basis voor Koffie en Festival**: `PILOT_MOMENTEN` per plek in de motor, alle drie kiesbaar in de demo met eigen zaalbeeld, naam (Kroegavond, Koffieochtend, Festivalmiddag) en teksten (`motor-5dec-D`, `web-5dec-I`) |
 | 5 dec 2026 | Aan de bar bij Mo (tips en gespreksonderwerpen); wisselen van persoon alleen voor de beheerder; barpraatje met een andere gast op de wensenlijst, zonder geroddel (`web-5dec-F`) |
 | 5 dec 2026 | Rollen: **Mo de host** (binnen), **Kong de bouncer** (deur). Nieuwe tekst *Zo werkt Mimic* (9 stappen); Kongs profielcheck bij de eerste aanmelding; "Ik kom" heet "Inchecken" (`web-5dec-E`) |
 | 5 dec 2026 | **Kong de gorilla** als bouncer: deurbeleid op echtheid, gedrag en huisregels, nooit op uiterlijk; Mo binnen, Kong bij de deur |

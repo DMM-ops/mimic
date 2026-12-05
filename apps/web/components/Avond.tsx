@@ -50,7 +50,7 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
 
       <div>
         <p className="klein">{datumTekst(avond.begin)}</p>
-        <h1 className="titel">{p.naam}avond</h1>
+        <h1 className="titel">{p.moment}</h1>
         <p className="tekst">
           {tijdTekst(avond.begin)}–{tijdTekst(avond.eind)} · {avond.stad}
         </p>
@@ -80,7 +80,7 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
         <>
           <MoWolk
             spreker="kong"
-            tekst={`Zet jezelf op de gastenlijst voor de ${p.naam.toLowerCase()}avond. Dan zie je wie er komt en kun je vooraf privé tot ${MAX_LIKES_PER_AVOND} mensen liken. Een like betekent: deze persoon lijkt me leuk voor een gesprekje. Mo stelt je likes als eerste aan je voor.`}
+            tekst={`Zet jezelf op de gastenlijst voor de ${p.moment.toLowerCase()}. Dan zie je wie er komt en kun je vooraf privé tot ${MAX_LIKES_PER_AVOND} mensen liken. Een like betekent: deze persoon lijkt me leuk voor een gesprekje. Mo stelt je likes als eerste aan je voor.`}
           />
           <button
             className="knop knop-primair knop-blok"
@@ -98,7 +98,7 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
             <strong style={{ fontFamily: 'var(--serif)', fontSize: 20, fontWeight: 500 }}>
               {aanm.bevestigd
                 ? 'Je bent ingecheckt. Kong houdt je plek vast.'
-                : `Check in voor ${new Date(avond.begin).toDateString() === new Date(nu).toDateString() ? 'vanavond' : 'morgen'}`}
+                : `Check in voor ${new Date(avond.begin).toDateString() === new Date(nu).toDateString() ? p.dagdeel : 'morgen'}`}
             </strong>
           </div>
           {!aanm.bevestigd && (
@@ -127,7 +127,7 @@ export function Avondscherm({ demo, staat, avond, onTerug }: Props & { avond: Av
           </p>
           {!open && (
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              <button className="knop-tekst knop" style={{ padding: '6px 0' }} onClick={() => downloadAgenda(avond, `${p.naam}avond`)}>
+              <button className="knop-tekst knop" style={{ padding: '6px 0' }} onClick={() => downloadAgenda(avond, p.moment)}>
                 Zet in agenda
               </button>
               <button className="knop-tekst knop" style={{ padding: '6px 0' }} onClick={() => demo.jij({ type: 'afmelden', avond: avond.id })}>

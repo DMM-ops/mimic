@@ -1,5 +1,6 @@
 'use client';
 
+import { PLEKKEN } from '@/lib/plekken';
 import { HERINNERING_DAG_MS, HERINNERING_KWARTIER_MS, LAATSTE_RONDE_MS, MOTOR_VERSIE, actieveKennismaking, isOpen, openUitnodiging } from '@mimic/motor';
 import { JIJ, SPEELBAAR, WEB_VERSIE, laatsteKennismaking, type Demo, type DemoStaat } from '@/lib/demo';
 
@@ -21,7 +22,8 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
   const u = openUitnodiging(w, JIJ);
   const k = actieveKennismaking(w, JIJ);
   const vorige = !k ? laatsteKennismaking(w, JIJ) : undefined;
-  const kroeg = demo.avondVoor('kroeg');
+  const plek = w.aanwezig[JIJ]?.plek ?? staat.gekozenPlek ?? 'kroeg';
+  const kroeg = demo.avondVoor(plek);
   const kanVervolgKiezen = vorige?.status === 'afgerond' && vorige.vervolgStatus === 'open' && anderId && !(anderId in vorige.vervolgKeuzes);
 
   return (
@@ -96,7 +98,7 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
         Na afronden wil de ander verder
       </label>
 
-      <h3>De kroegavond</h3>
+      <h3>De {PLEKKEN[plek].moment.toLowerCase()}</h3>
       <div className="rij">
         {kroeg && !isOpen(kroeg, demo.nu()) && (
           <>
@@ -147,7 +149,7 @@ export function DemoPaneel({ demo, staat, onSluit }: { demo: Demo; staat: DemoSt
 
       <h3>Zo test je alles</h3>
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5, color: '#c7dbe8' }}>
-        <li><b>Kong:</b> kies Kroeg, lees de huisregels en laat Kong kijken. Na een paar seconden ben je binnen.</li>
+        <li><b>Kong:</b> kies een plek, lees de huisregels en laat Kong kijken. Na een paar seconden ben je binnen.</li>
         <li><b>Avond:</b> zet jezelf op de gastenlijst, like Daan (of als Daan: Noor), en zet de klok op openingstijd. Die liket jou ook: dat is je eerste voorstel.</li>
         <li><b>Herinneringen:</b> “Naar dag ervoor” geeft de vraag “Kom je morgen?”; “Toch niet” geeft je plek aan de wachtlijst.</li>
         <li><b>Dubbele ja:</b> ga binnen en zeg ja.</li>

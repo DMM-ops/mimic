@@ -3,7 +3,7 @@
  * Wijzig een getal alleen samen met ARCHITECTUUR.md (hoofdstuk Spelregels).
  */
 
-export const MOTOR_VERSIE = 'motor-5dec-C';
+export const MOTOR_VERSIE = 'motor-5dec-D';
 
 const MINUUT = 60_000;
 const UUR = 60 * MINUUT;
@@ -61,24 +61,30 @@ export const MINIMUM_LEEFTIJD = 18;
 /** Zo lang voor sluitingstijd roept Mo: laatste ronde! */
 export const LAATSTE_RONDE_MS = 30 * MINUUT;
 
-/**
- * Pilot Utrecht: de Kroeg op woensdag 20:00–22:30, voor heteroseksuelen:
- * 20 vrouwen die een man zoeken en 20 mannen die een vrouw zoeken.
- * Koffie (overdag) en Festival (weekend) volgen zodra de kroeg loopt.
- */
-export const PILOT_AVOND = {
-  plek: 'kroeg' as const,
+/** Wie er bij de pilot binnen mag: Utrecht en 20 km eromheen, 25–45 jaar, 20 vrouwen en 20 mannen. */
+const PILOT_UTRECHT = {
   stad: 'Utrecht',
   middelpunt: { lat: 52.0907, lon: 5.1214 },
   straalKm: 20,
   leeftijdMin: 25,
   leeftijdMax: 45,
-  weekdag: 3, // woensdag (0 = zondag)
-  beginUur: 20,
-  beginMinuut: 0,
-  duurMinuten: 150,
   groepen: [
     { geslacht: 'vrouw' as const, zoekt: 'man' as const, plaatsen: 20 },
     { geslacht: 'man' as const, zoekt: 'vrouw' as const, plaatsen: 20 },
   ],
 };
+
+/**
+ * Pilot Utrecht, voor heteroseksuelen. Elke plek heeft een vast moment in de week (0 = zondag):
+ * - Kroeg: woensdag 20:00–22:30
+ * - Koffie: vrijdag 10:00–11:30
+ * - Festival: zaterdag 15:00–17:30
+ */
+export const PILOT_MOMENTEN = {
+  kroeg: { ...PILOT_UTRECHT, plek: 'kroeg' as const, weekdag: 3, beginUur: 20, beginMinuut: 0, duurMinuten: 150 },
+  koffie: { ...PILOT_UTRECHT, plek: 'koffie' as const, weekdag: 5, beginUur: 10, beginMinuut: 0, duurMinuten: 90 },
+  festival: { ...PILOT_UTRECHT, plek: 'festival' as const, weekdag: 6, beginUur: 15, beginMinuut: 0, duurMinuten: 150 },
+};
+
+/** De kroegavond (bleef bestaan voor bestaande code en tests). */
+export const PILOT_AVOND = PILOT_MOMENTEN.kroeg;
